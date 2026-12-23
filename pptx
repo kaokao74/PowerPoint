@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>محاكي PowerPoint للموبايل</title>
+<meta name="claude:search" content="PowerPoint simulator that looks and works like desktop Microsoft PowerPoint, built for phones. Ribbon tabs for Home, Insert, Design, Transitions, Animations, Slide Show and View, slide thumbnails, a 16:9 slide canvas with draggable text boxes, shapes, pictures and tables, a slide show mode with transitions and animations, and saving or opening real .pptx files. Includes guided Arabic lessons for learners without a computer.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#b7472a;--rib:#f3f3f3;--line:#d4d4d4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#e6e6e6;font-family:"Segoe UI",Tahoma,Cairo,system-ui,sans-serif;font-size:13px;color:#262626;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+.titlebar{background:var(--blue);color:#fff;display:flex;align-items:center;height:34px;padding:0 6px;gap:2px;flex:none;direction:ltr}
+.titlebar .name{flex:1;text-align:center;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;cursor:pointer}
+.qa{background:none;border:0;color:#fff;width:32px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.qa:active{background:rgba(255,255,255,.25)}
+.qa svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs{background:var(--blue);display:flex;align-items:flex-end;height:32px;flex:none;direction:ltr;overflow-x:auto;scrollbar-width:none;padding-left:4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;color:#fff;font-size:13px;padding:0 12px;height:30px;flex:none;border-radius:3px 3px 0 0;white-space:nowrap}
+.tab.file{background:#8e3219;font-weight:600;margin-right:2px}
+.tab.on{background:var(--rib);color:var(--blue);font-weight:600}
+.tab.ctx{background:#e8b04a;color:#4a3000;margin-left:6px;font-weight:600}
+.tab.ctx.on{background:var(--rib);color:#a35a00}
+.tab[hidden]{display:none}
+.tabs .sp{flex:1}
+#ribbon{background:var(--rib);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;min-height:106px}
+#ribbon::-webkit-scrollbar{display:none}
+#ribbon.collapsed{display:none}
+.rp{display:none;width:max-content;min-width:100%}
+.rp.on{display:flex}
+.grp{display:flex;flex-direction:column;padding:4px 6px 0;border-right:1px solid var(--line);flex:none}
+.gb{display:flex;gap:3px;align-items:flex-start;flex:1}
+.gl{font-size:10.5px;color:#666;text-align:center;padding:3px 0 4px;white-space:nowrap}
+.col{display:flex;flex-direction:column;gap:3px}
+.row{display:flex;gap:1px;align-items:center}
+.rb{background:none;border:1px solid transparent;border-radius:3px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:#262626;font-size:15px;padding:0 4px;flex:none}
+.rb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rb.big{flex-direction:column;height:76px;min-width:58px;gap:3px;font-size:11.5px;padding:3px 6px;text-align:center;line-height:1.15}
+.rb.big svg{width:32px;height:32px}
+.rb.sb{justify-content:flex-start;gap:6px;font-size:12.5px;padding:0 8px;height:34px;min-width:72px}
+.rb.on{background:#f1cfc5;border-color:#d98f7b}
+.rb:active{background:#f6ddd5}
+.rb b,.rb i,.rb u,.rb s{font-size:16px}
+.box{border:1px solid #adadad;background:#fff;height:30px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 7px;font-size:12.5px;border-radius:2px;color:#262626;flex:none}
+.box::after{content:"▾";font-size:10px;color:#555}
+#fontname{width:128px}#fontname span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;text-align:left}
+#fontsize{width:56px}
+.colA{font-weight:700;font-size:16px;line-height:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.colA i{display:block;width:16px;height:4px;background:var(--c,#f00)}
+.hint{outline:3px solid #ffb300!important;outline-offset:-2px;border-radius:4px;animation:pulse 1.1s ease-in-out infinite;position:relative;z-index:2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.7)}50%{box-shadow:0 0 0 7px rgba(255,179,0,0)}}
+#pop{position:fixed;z-index:50;display:none;background:#fff;border:1px solid #aaa;box-shadow:0 4px 14px rgba(0,0,0,.3);border-radius:3px;overflow:auto;direction:ltr;max-width:96vw}
+.pi{padding:9px 14px;font-size:14px;white-space:nowrap;min-width:150px;display:flex;align-items:center;gap:10px}
+.pi small{color:#777;margin-left:8px}
+.pi:active,.pi:hover{background:#f6ddd5}
+.sw{display:grid;grid-template-columns:repeat(8,30px);gap:4px;padding:8px}
+.sw div{width:30px;height:30px;border:1px solid #bbb;border-radius:2px}
+.swl{padding:9px 12px;font-size:13px;border-top:1px solid #ddd}
+.lay{display:grid;grid-template-columns:repeat(3,92px);gap:8px;padding:8px}
+.lay div{border:1px solid #ccc;border-radius:3px;padding:4px;font-size:11px;text-align:center;background:#fff}
+.lay div:active{background:#f6ddd5}
+.lay svg{display:block;width:100%;height:auto;margin-bottom:3px}
+.sy{display:grid;grid-template-columns:repeat(6,44px);padding:6px}
+.sy div{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid transparent}
+.sy div:active{background:#f6ddd5;border-color:#d98f7b}
+.shp{display:grid;grid-template-columns:repeat(5,48px);padding:6px}
+.shp div{width:48px;height:44px;display:flex;align-items:center;justify-content:center}
+.shp div:active{background:#f6ddd5}
+.shp svg{width:30px;height:30px;fill:#d9e1f2;stroke:#2f528f;stroke-width:2}
+.tg{display:grid;grid-template-columns:repeat(8,30px);gap:3px;padding:8px}
+.tg div{width:30px;height:30px;border:1px solid #9aa;background:#fff}
+.tg div.s{background:#f1cfc5;border-color:#b7472a}
+.tgl{padding:6px 10px 8px;font-size:12.5px;text-align:center;color:#333}
+</style>
+<div class="titlebar">
+  <button class="qa" data-id="save" data-ar="حفظ" title="Save"><svg viewBox="0 0 20 20"><path d="M3 3h11l3 3v11H3z"/><path d="M6 3v5h7V3M6 17v-5h8v5"/></svg></button>
+  <button class="qa" data-id="undo" data-ar="تراجع (Undo)" title="Undo"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4"/><path d="M3 8h8a5 5 0 010 10H8"/></svg></button>
+  <button class="qa" data-id="redo" data-ar="إعادة (Redo)" title="Redo"><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4"/><path d="M17 8H9a5 5 0 000 10h3"/></svg></button>
+  <button class="qa" data-id="showstart" data-ar="تشغيل العرض من البداية" title="Start from beginning"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M8 6.5v4l4-2z" fill="#fff"/><path d="M6 17h8M10 13.5V17"/></svg></button>
+  <div class="name" id="docName">Presentation1 - PowerPoint</div>
+  <div style="width:32px"></div>
+</div>
+<div class="tabs" id="tabs">
+  <button class="tab file" data-tab="File">File</button>
+  <button class="tab on" data-tab="Home">Home</button>
+  <button class="tab" data-tab="Insert">Insert</button>
+  <button class="tab" data-tab="Design">Design</button>
+  <button class="tab" data-tab="Transitions">Transitions</button>
+  <button class="tab" data-tab="Animations">Animations</button>
+  <button class="tab" data-tab="SlideShow">Slide Show</button>
+  <button class="tab" data-tab="View">View</button>
+  <button class="tab ctx" data-tab="Format" hidden>Shape Format</button>
+  <button class="tab ctx" data-tab="Table" hidden>Table Design</button>
+  <div class="sp"></div>
+  <button class="tab" id="colbtn" style="padding:0 12px;font-size:12px" title="Collapse ribbon">▲</button>
+</div>
+<div id="ribbon"></div>
+
+<style>
+#work{flex:1;display:flex;flex-direction:row;min-height:0;background:#e6e6e6}
+#thumbs{width:150px;flex:none;overflow-y:auto;background:#dcdcdc;padding:8px 8px 40px;display:flex;flex-direction:column;gap:10px;border-right:1px solid #bbb}
+.th{display:flex;gap:6px;align-items:flex-start;position:relative}
+.th .n{font-size:11px;color:#555;width:14px;text-align:right;padding-top:2px;flex:none}
+.th .fr{position:relative;border:2px solid transparent;background:#fff;overflow:hidden;flex:none}
+.th.on .fr{border-color:var(--blue)}
+.th .fr .sl{position:absolute;left:0;top:0;transform-origin:top left;pointer-events:none}
+#thAdd{border:1px dashed #888;background:none;color:#555;border-radius:4px;height:30px;font-size:13px;flex:none}
+#mid{flex:1;min-width:0;display:flex;flex-direction:column}
+#stage{flex:1;overflow:auto;position:relative;min-height:0;-webkit-overflow-scrolling:touch;display:flex;touch-action:pan-x pan-y}
+#sw{margin:auto;position:relative;flex:none;box-shadow:0 1px 8px rgba(0,0,0,.4);background:#fff}
+.sl{position:absolute;left:0;top:0;transform-origin:top left;overflow:hidden;background:#fff}
+.sl .el{position:absolute;touch-action:none}
+.sl .el>.in{position:absolute;inset:0}
+.sl .el svg.g{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 12px;overflow:visible;white-space:pre-wrap;overflow-wrap:break-word;cursor:default}
+.sl .tx .p{min-height:1.2em}
+.sl .tx.bl .p{position:relative;padding-inline-start:.9em}
+.sl .tx.bl .p::before{content:"•";position:absolute;inset-inline-start:0}
+.sl .tx.nm{counter-reset:n}
+.sl .tx.nm .p{position:relative;padding-inline-start:1.5em;counter-increment:n}
+.sl .tx.nm .p::before{content:counter(n)".";position:absolute;inset-inline-start:0}
+.sl .el.ph.emp:not(.ed) .tx::after{content:attr(data-ph);color:#9a9a9a;font-size:.6em}
+.sl .el img.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.sl .el table{position:absolute;inset:0;width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+.sl .el td{border:1px solid #fff;padding:4px 8px;vertical-align:middle;overflow:hidden;overflow-wrap:anywhere}
+.sl .el.sel>.in{outline:1.5px solid #4472c4;outline-offset:0}
+.sl .edt{outline:none;min-height:1em;cursor:text;user-select:text;-webkit-user-select:text}
+#frame{position:absolute;left:0;top:0;pointer-events:none;z-index:5;display:none}
+#frame.show{display:block}
+#frame .bd{position:absolute;inset:0;border:1.5px solid #4472c4}
+#frame .h{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:auto;touch-action:none}
+#frame .h::after{content:"";position:absolute;left:5px;top:5px;width:12px;height:12px;background:#fff;border:1.5px solid #4472c4;border-radius:50%}
+#frame .h.rot::after{background:#4472c4}
+.sl.nh .el.ph.emp .tx::after{content:none!important}
+#grid{position:absolute;inset:0;pointer-events:none;display:none;background-image:linear-gradient(#0002 1px,transparent 1px),linear-gradient(90deg,#0002 1px,transparent 1px);background-size:48px 48px}
+#grid.on{display:block}
+#notesbar{flex:none;background:#f3f3f3;border-top:1px solid var(--line);display:none;padding:4px 8px}
+#notesbar.show{display:block}
+#notes{width:100%;height:60px;border:1px solid #ccc;border-radius:3px;padding:6px 8px;font:13px "Segoe UI",Tahoma,Cairo,sans-serif;resize:none;background:#fff;direction:auto}
+#sorter{position:absolute;inset:0;background:#e6e6e6;overflow:auto;display:none;padding:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start;z-index:6}
+#sorter.show{display:grid}
+@media (max-width:760px){
+ .status #stLang,.status #zRange,.status #zOut,.status #zIn,.status #zPct{display:none}
+ #bNotes{font-size:12px!important}
+ .status{gap:6px}
+ #work{flex-direction:column-reverse}
+ #thumbs{width:auto;height:96px;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px 8px;border-right:0;border-top:1px solid #bbb}
+ .th .n{display:none}
+ #thAdd{width:34px;height:auto;align-self:stretch}
+}
+@media print{
+ html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+ #app>*,#shade,#sheet,#modal,#pop,#toast,#show{display:none!important}
+ #printArea{display:block!important}
+ #printArea .pg{page-break-after:always;break-after:page;position:relative;overflow:hidden}
+ #printArea .sl{position:relative}
+}
+#printArea{display:none}
+</style>
+<div id="work">
+  <div id="thumbs"></div>
+  <div id="mid">
+    <div id="stage"><div id="sw"><div id="gridwrap"></div></div><div id="sorter"></div></div>
+    <div id="notesbar"><textarea id="notes" placeholder="Click to add notes — ملاحظات المتحدث"></textarea></div>
+  </div>
+</div>
+
+<style>
+#coach{display:none;flex:none;background:#fff8e1;border-top:2px solid #ffb300;padding:8px 10px;direction:rtl;font-size:14.5px;line-height:1.55;gap:8px;align-items:center;font-family:Cairo,Tahoma,sans-serif}
+#coach.show{display:flex}
+#coach.ok{background:#e6f6e9;border-top-color:#2e9e4f}
+#coach .ct{flex:1;min-width:0}
+#coach .cm{font-size:11.5px;color:#7a5d00;font-weight:700}
+#coach.ok .cm{color:#1f7a3a}
+#coach .cb{display:flex;flex-direction:column;gap:4px;flex:none}
+#coach button{border:1px solid #c9a227;background:#fff;border-radius:14px;font-size:12px;padding:4px 10px;color:#5a4500}
+.status{background:var(--blue);color:#fff;display:flex;align-items:center;height:30px;flex:none;padding:0 8px;gap:10px;font-size:12px;direction:ltr;box-sizing:content-box;padding-bottom:env(safe-area-inset-bottom);white-space:nowrap;overflow:hidden}
+.status .sp{flex:1}
+.status button{flex:none;background:none;border:0;color:#fff;font-size:17px;min-width:26px;height:26px;border-radius:3px;padding:0 3px}
+.status button:active,.status button.on{background:rgba(255,255,255,.28)}
+.status input[type=range]{width:80px;accent-color:#fff}
+#lesBtn{background:#fff;color:var(--blue);border:0;border-radius:13px;font-family:Cairo,Tahoma,sans-serif;font-weight:700;font-size:12.5px;padding:2px 12px;height:24px;flex:none}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:8px 16px;border-radius:18px;font-size:14px;z-index:99;display:none;font-family:Cairo,Tahoma,sans-serif;direction:rtl;max-width:90vw;text-align:center}
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none}
+#shade.show{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:82dvh;background:#fff;border-radius:16px 16px 0 0;z-index:71;transform:translateY(105%);transition:transform .25s;direction:rtl;font-family:Cairo,Tahoma,sans-serif;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.show{transform:none}
+#sheet .hd{padding:14px 16px 6px;font-size:18px;font-weight:700;color:var(--blue);display:flex;justify-content:space-between;align-items:center}
+#sheet .hd button{border:0;background:#f5e6e1;border-radius:50%;width:32px;height:32px;font-size:16px}
+#sheet .sub{padding:0 16px 8px;font-size:13px;color:#555}
+#sheet .ls{overflow:auto;padding:4px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.les{display:flex;align-items:center;gap:12px;border:1px solid #ecd5cd;background:#fcf6f4;border-radius:12px;padding:12px;text-align:right;font-size:15px;color:#3b1c12}
+.les .n{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.les .tt{flex:1}.les .tt small{display:block;color:#776;font-size:12px}
+.les.done .n{background:#2e9e4f}
+.les .ck{color:#2e9e4f;font-weight:700;font-size:18px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:95;display:none;align-items:center;justify-content:center;padding:20px}
+#modal.show{display:flex}
+#modal .bx{background:#fff;border-radius:14px;padding:20px;max-width:400px;width:100%;max-height:92dvh;overflow:auto;direction:rtl;font-family:Cairo,Tahoma,sans-serif;font-size:15px;line-height:1.7}
+#modal h3{margin:0 0 6px;color:var(--blue);font-size:19px}
+#modal .bt{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#modal .bt button{flex:1;border:0;border-radius:10px;padding:10px;font-size:15px;background:#f5e6e1;color:#3b1c12;min-width:110px}
+#modal .bt button.pr{background:var(--blue);color:#fff}
+#modal label{display:block;font-size:13px;color:#445;margin-top:8px}
+#modal input[type=text],#modal select{width:100%;height:38px;border:1px solid #aab;border-radius:8px;padding:0 10px;font-size:15px;font-family:inherit;direction:auto;background:#fff}
+#modal .fm{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+#modal .fm label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;color:#222;border:1px solid #ecd5cd;border-radius:10px;padding:8px 10px}
+#modal table.st{width:100%;border-collapse:collapse;font-size:15px}#modal table.st td{padding:5px 4px;border-bottom:1px solid #eee}#modal table.st td:last-child{text-align:left;font-weight:700}
+#show{position:fixed;inset:0;background:#000;z-index:200;display:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#show.on{display:block}
+#show .stg{position:absolute;overflow:hidden}
+#show .ctl{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+#show.ui .ctl{opacity:1;pointer-events:auto}
+#show .ctl button{background:rgba(40,40,40,.85);color:#fff;border:1px solid #666;border-radius:20px;height:40px;min-width:48px;font-size:18px;padding:0 14px}
+#show .ctl span{color:#fff;align-self:center;font-size:13px;background:rgba(40,40,40,.85);padding:6px 12px;border-radius:14px}
+</style>
+<div id="coach"></div>
+<div class="status">
+  <button id="lesBtn">📘 الدروس</button>
+  <span id="stSlide">Slide 1 of 1</span>
+  <span id="stLang">العربية</span>
+  <div class="sp"></div>
+  <button id="bNotes" title="Notes">Notes</button>
+  <button id="bNormal" class="on" title="Normal view"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.5"><rect x="2" y="3" width="16" height="12" rx="1"/><path d="M6 18h8"/></svg></button>
+  <button id="bSorter" title="Slide Sorter"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.5"><rect x="2" y="3" width="7" height="6"/><rect x="11" y="3" width="7" height="6"/><rect x="2" y="11" width="7" height="6"/><rect x="11" y="11" width="7" height="6"/></svg></button>
+  <button id="bShow" title="Slide Show"><svg viewBox="0 0 20 20" width="16" height="16" fill="#fff" stroke="#fff" stroke-width="1.5"><rect x="2" y="3" width="16" height="11" rx="1" fill="none"/><path d="M8.5 6v5l4-2.5z"/><path d="M6 17h8" fill="none"/></svg></button>
+  <button id="zOut" aria-label="Zoom out">−</button>
+  <input id="zRange" type="range" min="40" max="300" step="5" value="100" aria-label="Zoom">
+  <button id="zIn" aria-label="Zoom in">+</button>
+  <span id="zPct" style="min-width:36px;text-align:right">100%</span>
+  <button id="zFit" title="Fit slide to window" style="font-size:12px">Fit</button>
+</div>
+</div>
+<div id="show"><div class="stg" id="showStg"></div><div class="ctl"><button id="shPrev">◀</button><span id="shNum">1/1</span><button id="shNext">▶</button><button id="shExit">✕</button></div></div>
+<div id="printArea"></div>
+<div id="shade"></div>
+<div id="sheet"><div class="hd"><span>📘 دروس PowerPoint</span><button id="sheetX">✕</button></div><div class="sub">اختار درس وهنمشي معاك خطوة خطوة. الزرار المطلوب هيلمع بالأصفر ✨</div><div class="ls" id="lessonList"></div></div>
+<div id="modal"><div class="bx" id="mbx"></div></div>
+<div id="pop"></div>
+<div id="toast"></div>
+<input type="file" id="picIn" accept="image/*" style="display:none">
+<input type="file" id="openIn" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" style="display:none">
+<style id="pageRule"></style>
+<script>
+(function(){
+/* ---- base parts for a valid .pptx (from the standard Office template) ---- */
+const TPL={"MASTER": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"274638\"/><a:ext cx=\"8229600\" cy=\"1143000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1600200\"/><a:ext cx=\"8229600\" cy=\"4525963\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"3\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"3124200\" y=\"6356350\"/><a:ext cx=\"2895600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"ctr\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"4\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"6553200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"r\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2209977519\"/></p:ext></p:extLst></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr algn=\"ctr\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/><a:defRPr sz=\"4400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mj-lt\"/><a:ea typeface=\"+mj-ea\"/><a:cs typeface=\"+mj-cs\"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr marL=\"342900\" indent=\"-342900\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"3200\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"742950\" indent=\"-285750\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"–\"/><a:defRPr sz=\"2800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"1143000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1600200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"–\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"2057400\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"»\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2514600\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2971800\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3429000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3886200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:otherStyle></p:txStyles></p:sldMaster>", "LAYOUT": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\"><p:cSld name=\"Blank\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Date Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Footer Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Slide Number Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"1212999818\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "THEME": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"1F497D\"/></a:dk2><a:lt2><a:srgbClr val=\"EEECE1\"/></a:lt2><a:accent1><a:srgbClr val=\"4F81BD\"/></a:accent1><a:accent2><a:srgbClr val=\"C0504D\"/></a:accent2><a:accent3><a:srgbClr val=\"9BBB59\"/></a:accent3><a:accent4><a:srgbClr val=\"8064A2\"/></a:accent4><a:accent5><a:srgbClr val=\"4BACC6\"/></a:accent5><a:accent6><a:srgbClr val=\"F79646\"/></a:accent6><a:hlink><a:srgbClr val=\"0000FF\"/></a:hlink><a:folHlink><a:srgbClr val=\"800080\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Angsana New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Cordia New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"35000\"><a:schemeClr val=\"phClr\"><a:tint val=\"37000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"15000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"1\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"100000\"/><a:shade val=\"100000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:shade val=\"100000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"><a:shade val=\"95000\"/><a:satMod val=\"105000\"/></a:schemeClr></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"38000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst=\"orthographicFront\"><a:rot lat=\"0\" lon=\"0\" rev=\"0\"/></a:camera><a:lightRig rig=\"threePt\" dir=\"t\"><a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"40000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"40000\"><a:schemeClr val=\"phClr\"><a:tint val=\"45000\"/><a:shade val=\"99000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"20000\"/><a:satMod val=\"255000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/></a:path></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"80000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"30000\"/><a:satMod val=\"200000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults><a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"3\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"lt1\"/></a:fontRef></a:style></a:spDef><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef></a:style></a:lnDef></a:objectDefaults><a:extraClrSchemeLst/></a:theme>", "PRESPROPS": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<p:presentationPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:extLst><p:ext uri=\"{E76CE94A-603C-4142-B9EB-6D1370010A27}\"><p14:discardImageEditData xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"0\"/></p:ext><p:ext uri=\"{D31A062A-798A-4329-ABDD-BBA856620510}\"><p14:defaultImageDpi xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"0\"/></p:ext></p:extLst></p:presentationPr>", "VIEWPROPS": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<p:viewPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" lastView=\"sldThumbnailView\"><p:normalViewPr><p:restoredLeft sz=\"15620\"/><p:restoredTop sz=\"94660\"/></p:normalViewPr><p:slideViewPr><p:cSldViewPr snapToGrid=\"0\" snapToObjects=\"1\"><p:cViewPr varScale=\"1\"><p:scale><a:sx n=\"124\" d=\"100\"/><a:sy n=\"124\" d=\"100\"/></p:scale><p:origin x=\"-1512\" y=\"-112\"/></p:cViewPr><p:guideLst><p:guide orient=\"horz\" pos=\"2160\"/><p:guide pos=\"2880\"/></p:guideLst></p:cSldViewPr></p:slideViewPr><p:notesTextViewPr><p:cViewPr><p:scale><a:sx n=\"100\" d=\"100\"/><a:sy n=\"100\" d=\"100\"/></p:scale><p:origin x=\"0\" y=\"0\"/></p:cViewPr></p:notesTextViewPr><p:gridSpacing cx=\"76200\" cy=\"76200\"/></p:viewPr>", "TBLSTYLES": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<a:tblStyleLst xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" def=\"{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}\"/>", "DEFTEXT": "<p:defaultTextStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:defaultTextStyle>", "NOTESMASTER": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:notesMaster\n    xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"\n    xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"\n    xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"\n    >\n  <p:cSld>\n    <p:bg>\n      <p:bgRef idx=\"1001\">\n        <a:schemeClr val=\"bg1\"/>\n      </p:bgRef>\n    </p:bg>\n    <p:spTree>\n      <p:nvGrpSpPr>\n        <p:cNvPr id=\"1\" name=\"\"/>\n        <p:cNvGrpSpPr/>\n        <p:nvPr/>\n      </p:nvGrpSpPr>\n      <p:grpSpPr>\n        <a:xfrm>\n          <a:off x=\"0\" y=\"0\"/>\n          <a:ext cx=\"0\" cy=\"0\"/>\n          <a:chOff x=\"0\" y=\"0\"/>\n          <a:chExt cx=\"0\" cy=\"0\"/>\n        </a:xfrm>\n      </p:grpSpPr>\n      <p:sp>\n        <p:nvSpPr>\n          <p:cNvPr id=\"2\" name=\"Header Placeholder 1\"/>\n          <p:cNvSpPr>\n            <a:spLocks noGrp=\"1\"/>\n          </p:cNvSpPr>\n          <p:nvPr>\n            <p:ph type=\"hdr\" sz=\"quarter\"/>\n          </p:nvPr>\n        </p:nvSpPr>\n        <p:spPr>\n          <a:xfrm>\n            <a:off x=\"0\" y=\"0\"/>\n            <a:ext cx=\"2971800\" cy=\"457200\"/>\n          </a:xfrm>\n          <a:prstGeom prst=\"rect\">\n            <a:avLst/>\n          </a:prstGeom>\n        </p:spPr>\n        <p:txBody>\n          <a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"/>\n          <a:lstStyle>\n            <a:lvl1pPr algn=\"l\">\n              <a:defRPr sz=\"1200\"/>\n            </a:lvl1pPr>\n          </a:lstStyle>\n          <a:p>\n            <a:endParaRPr lang=\"en-US\"/>\n          </a:p>\n        </p:txBody>\n      </p:sp>\n      <p:sp>\n        <p:nvSpPr>\n          <p:cNvPr id=\"3\" name=\"Date Placeholder 2\"/>\n          <p:cNvSpPr>\n            <a:spLocks noGrp=\"1\"/>\n          </p:cNvSpPr>\n          <p:nvPr>\n            <p:ph type=\"dt\" idx=\"1\"/>\n          </p:nvPr>\n        </p:nvSpPr>\n        <p:spPr>\n          <a:xfrm>\n            <a:off x=\"3884613\" y=\"0\"/>\n            <a:ext cx=\"2971800\" cy=\"457200\"/>\n          </a:xfrm>\n          <a:prstGeom prst=\"rect\">\n            <a:avLst/>\n          </a:prstGeom>\n        </p:spPr>\n        <p:txBody>\n          <a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"/>\n          <a:lstStyle>\n            <a:lvl1pPr algn=\"r\">\n              <a:defRPr sz=\"1200\"/>\n            </a:lvl1pPr>\n          </a:lstStyle>\n          <a:p>\n            <a:fld id=\"{0F89C1C7-3DCD-1040-A9CF-14679D8B5DDD}\" type=\"datetimeFigureOut\">\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>10/17/16</a:t>\n            </a:fld>\n            <a:endParaRPr lang=\"en-US\"/>\n          </a:p>\n        </p:txBody>\n      </p:sp>\n      <p:sp>\n        <p:nvSpPr>\n          <p:cNvPr id=\"4\" name=\"Slide Image Placeholder 3\"/>\n          <p:cNvSpPr>\n            <a:spLocks noGrp=\"1\" noRot=\"1\" noChangeAspect=\"1\"/>\n          </p:cNvSpPr>\n          <p:nvPr>\n            <p:ph type=\"sldImg\" idx=\"2\"/>\n          </p:nvPr>\n        </p:nvSpPr>\n        <p:spPr>\n          <a:xfrm>\n            <a:off x=\"1143000\" y=\"685800\"/>\n            <a:ext cx=\"4572000\" cy=\"3429000\"/>\n          </a:xfrm>\n          <a:prstGeom prst=\"rect\">\n            <a:avLst/>\n          </a:prstGeom>\n          <a:noFill/>\n          <a:ln w=\"12700\">\n            <a:solidFill>\n              <a:prstClr val=\"black\"/>\n            </a:solidFill>\n          </a:ln>\n        </p:spPr>\n        <p:txBody>\n          <a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/>\n          <a:lstStyle/>\n          <a:p>\n            <a:endParaRPr lang=\"en-US\"/>\n          </a:p>\n        </p:txBody>\n      </p:sp>\n      <p:sp>\n        <p:nvSpPr>\n          <p:cNvPr id=\"5\" name=\"Notes Placeholder 4\"/>\n          <p:cNvSpPr>\n            <a:spLocks noGrp=\"1\"/>\n          </p:cNvSpPr>\n          <p:nvPr>\n            <p:ph type=\"body\" sz=\"quarter\" idx=\"3\"/>\n          </p:nvPr>\n        </p:nvSpPr>\n        <p:spPr>\n          <a:xfrm>\n            <a:off x=\"685800\" y=\"4343400\"/>\n            <a:ext cx=\"5486400\" cy=\"4114800\"/>\n          </a:xfrm>\n          <a:prstGeom prst=\"rect\">\n            <a:avLst/>\n          </a:prstGeom>\n        </p:spPr>\n        <p:txBody>\n          <a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"/>\n          <a:lstStyle/>\n          <a:p>\n            <a:pPr lvl=\"0\"/>\n            <a:r>\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>Click to edit Master text styles</a:t>\n            </a:r>\n          </a:p>\n          <a:p>\n            <a:pPr lvl=\"1\"/>\n            <a:r>\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>Second level</a:t>\n            </a:r>\n          </a:p>\n          <a:p>\n            <a:pPr lvl=\"2\"/>\n            <a:r>\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>Third level</a:t>\n            </a:r>\n          </a:p>\n          <a:p>\n            <a:pPr lvl=\"3\"/>\n            <a:r>\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>Fourth level</a:t>\n            </a:r>\n          </a:p>\n          <a:p>\n            <a:pPr lvl=\"4\"/>\n            <a:r>\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>Fifth level</a:t>\n            </a:r>\n            <a:endParaRPr lang=\"en-US\"/>\n          </a:p>\n        </p:txBody>\n      </p:sp>\n      <p:sp>\n        <p:nvSpPr>\n          <p:cNvPr id=\"6\" name=\"Footer Placeholder 5\"/>\n          <p:cNvSpPr>\n            <a:spLocks noGrp=\"1\"/>\n          </p:cNvSpPr>\n          <p:nvPr>\n            <p:ph type=\"ftr\" sz=\"quarter\" idx=\"4\"/>\n          </p:nvPr>\n        </p:nvSpPr>\n        <p:spPr>\n          <a:xfrm>\n            <a:off x=\"0\" y=\"8685213\"/>\n            <a:ext cx=\"2971800\" cy=\"457200\"/>\n          </a:xfrm>\n          <a:prstGeom prst=\"rect\">\n            <a:avLst/>\n          </a:prstGeom>\n        </p:spPr>\n        <p:txBody>\n          <a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"b\"/>\n          <a:lstStyle>\n            <a:lvl1pPr algn=\"l\">\n              <a:defRPr sz=\"1200\"/>\n            </a:lvl1pPr>\n          </a:lstStyle>\n          <a:p>\n            <a:endParaRPr lang=\"en-US\"/>\n          </a:p>\n        </p:txBody>\n      </p:sp>\n      <p:sp>\n        <p:nvSpPr>\n          <p:cNvPr id=\"7\" name=\"Slide Number Placeholder 6\"/>\n          <p:cNvSpPr>\n            <a:spLocks noGrp=\"1\"/>\n          </p:cNvSpPr>\n          <p:nvPr>\n            <p:ph type=\"sldNum\" sz=\"quarter\" idx=\"5\"/>\n          </p:nvPr>\n        </p:nvSpPr>\n        <p:spPr>\n          <a:xfrm>\n            <a:off x=\"3884613\" y=\"8685213\"/>\n            <a:ext cx=\"2971800\" cy=\"457200\"/>\n          </a:xfrm>\n          <a:prstGeom prst=\"rect\">\n            <a:avLst/>\n          </a:prstGeom>\n        </p:spPr>\n        <p:txBody>\n          <a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"b\"/>\n          <a:lstStyle>\n            <a:lvl1pPr algn=\"r\">\n              <a:defRPr sz=\"1200\"/>\n            </a:lvl1pPr>\n          </a:lstStyle>\n          <a:p>\n            <a:fld id=\"{BB5E49A5-4136-284D-997B-48E1D791AD67}\" type=\"slidenum\">\n              <a:rPr lang=\"en-US\" smtClean=\"0\"/>\n              <a:t>‹#›</a:t>\n            </a:fld>\n            <a:endParaRPr lang=\"en-US\"/>\n          </a:p>\n        </p:txBody>\n      </p:sp>\n    </p:spTree>\n    <p:extLst>\n      <p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\">\n        <p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2623252185\"/>\n      </p:ext>\n    </p:extLst>\n  </p:cSld>\n  <p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>\n  <p:notesStyle>\n    <a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl1pPr>\n    <a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl2pPr>\n    <a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl3pPr>\n    <a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl4pPr>\n    <a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl5pPr>\n    <a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl6pPr>\n    <a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl7pPr>\n    <a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl8pPr>\n    <a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\">\n      <a:defRPr sz=\"1200\" kern=\"1200\">\n        <a:solidFill>\n          <a:schemeClr val=\"tx1\"/>\n        </a:solidFill>\n        <a:latin typeface=\"+mn-lt\"/>\n        <a:ea typeface=\"+mn-ea\"/>\n        <a:cs typeface=\"+mn-cs\"/>\n      </a:defRPr>\n    </a:lvl9pPr>\n  </p:notesStyle>\n</p:notesMaster>\n", "NOTESTPL": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:notes xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <p:cSld>\n    <p:spTree>\n      <p:nvGrpSpPr>\n        <p:cNvPr id=\"1\" name=\"\"/>\n        <p:cNvGrpSpPr/>\n        <p:nvPr/>\n      </p:nvGrpSpPr>\n      <p:grpSpPr>\n        <a:xfrm>\n          <a:off x=\"0\" y=\"0\"/>\n          <a:ext cx=\"0\" cy=\"0\"/>\n          <a:chOff x=\"0\" y=\"0\"/>\n          <a:chExt cx=\"0\" cy=\"0\"/>\n        </a:xfrm>\n      </p:grpSpPr>\n    </p:spTree>\n  </p:cSld>\n  <p:clrMapOvr>\n    <a:masterClrMapping/>\n  </p:clrMapOvr>\n</p:notes>\n", "THEME2": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<a:theme\n    xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"\n    name=\"Office Theme\"\n    >\n  <a:themeElements>\n    <a:clrScheme name=\"Office\">\n      <a:dk1>\n        <a:sysClr val=\"windowText\" lastClr=\"000000\"/>\n      </a:dk1>\n      <a:lt1>\n        <a:sysClr val=\"window\" lastClr=\"FFFFFF\"/>\n      </a:lt1>\n      <a:dk2>\n        <a:srgbClr val=\"1F497D\"/>\n      </a:dk2>\n      <a:lt2>\n        <a:srgbClr val=\"EEECE1\"/>\n      </a:lt2>\n      <a:accent1>\n        <a:srgbClr val=\"4F81BD\"/>\n      </a:accent1>\n      <a:accent2>\n        <a:srgbClr val=\"C0504D\"/>\n      </a:accent2>\n      <a:accent3>\n        <a:srgbClr val=\"9BBB59\"/>\n      </a:accent3>\n      <a:accent4>\n        <a:srgbClr val=\"8064A2\"/>\n      </a:accent4>\n      <a:accent5>\n        <a:srgbClr val=\"4BACC6\"/>\n      </a:accent5>\n      <a:accent6>\n        <a:srgbClr val=\"F79646\"/>\n      </a:accent6>\n      <a:hlink>\n        <a:srgbClr val=\"0000FF\"/>\n      </a:hlink>\n      <a:folHlink>\n        <a:srgbClr val=\"800080\"/>\n      </a:folHlink>\n    </a:clrScheme>\n    <a:fontScheme name=\"Office\">\n      <a:majorFont>\n        <a:latin typeface=\"Calibri\"/>\n        <a:ea typeface=\"\"/>\n        <a:cs typeface=\"\"/>\n        <a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/>\n        <a:font script=\"Hang\" typeface=\"맑은 고딕\"/>\n        <a:font script=\"Hans\" typeface=\"宋体\"/>\n        <a:font script=\"Hant\" typeface=\"新細明體\"/>\n        <a:font script=\"Arab\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Hebr\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Thai\" typeface=\"Angsana New\"/>\n        <a:font script=\"Ethi\" typeface=\"Nyala\"/>\n        <a:font script=\"Beng\" typeface=\"Vrinda\"/>\n        <a:font script=\"Gujr\" typeface=\"Shruti\"/>\n        <a:font script=\"Khmr\" typeface=\"MoolBoran\"/>\n        <a:font script=\"Knda\" typeface=\"Tunga\"/>\n        <a:font script=\"Guru\" typeface=\"Raavi\"/>\n        <a:font script=\"Cans\" typeface=\"Euphemia\"/>\n        <a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        <a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        <a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        <a:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        <a:font script=\"Deva\" typeface=\"Mangal\"/>\n        <a:font script=\"Telu\" typeface=\"Gautami\"/>\n        <a:font script=\"Taml\" typeface=\"Latha\"/>\n        <a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        <a:font script=\"Orya\" typeface=\"Kalinga\"/>\n        <a:font script=\"Mlym\" typeface=\"Kartika\"/>\n        <a:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        <a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        <a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        <a:font script=\"Viet\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n        <a:font script=\"Geor\" typeface=\"Sylfaen\"/>\n      </a:majorFont>\n      <a:minorFont>\n        <a:latin typeface=\"Calibri\"/>\n        <a:ea typeface=\"\"/>\n        <a:cs typeface=\"\"/>\n        <a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/>\n        <a:font script=\"Hang\" typeface=\"맑은 고딕\"/>\n        <a:font script=\"Hans\" typeface=\"宋体\"/>\n        <a:font script=\"Hant\" typeface=\"新細明體\"/>\n        <a:font script=\"Arab\" typeface=\"Arial\"/>\n        <a:font script=\"Hebr\" typeface=\"Arial\"/>\n        <a:font script=\"Thai\" typeface=\"Cordia New\"/>\n        <a:font script=\"Ethi\" typeface=\"Nyala\"/>\n        <a:font script=\"Beng\" typeface=\"Vrinda\"/>\n        <a:font script=\"Gujr\" typeface=\"Shruti\"/>\n        <a:font script=\"Khmr\" typeface=\"DaunPenh\"/>\n        <a:font script=\"Knda\" typeface=\"Tunga\"/>\n        <a:font script=\"Guru\" typeface=\"Raavi\"/>\n        <a:font script=\"Cans\" typeface=\"Euphemia\"/>\n        <a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        <a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        <a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        <a:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        <a:font script=\"Deva\" typeface=\"Mangal\"/>\n        <a:font script=\"Telu\" typeface=\"Gautami\"/>\n        <a:font script=\"Taml\" typeface=\"Latha\"/>\n        <a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        <a:font script=\"Orya\" typeface=\"Kalinga\"/>\n        <a:font script=\"Mlym\" typeface=\"Kartika\"/>\n        <a:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        <a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        <a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        <a:font script=\"Viet\" typeface=\"Arial\"/>\n        <a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n        <a:font script=\"Geor\" typeface=\"Sylfaen\"/>\n      </a:minorFont>\n    </a:fontScheme>\n    <a:fmtScheme name=\"Office\">\n      <a:fillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val=\"phClr\"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"50000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"35000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"37000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"15000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang=\"16200000\" scaled=\"1\"/>\n        </a:gradFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"100000\"/>\n                <a:shade val=\"100000\"/>\n                <a:satMod val=\"130000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"50000\"/>\n                <a:shade val=\"100000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang=\"16200000\" scaled=\"0\"/>\n        </a:gradFill>\n      </a:fillStyleLst>\n      <a:lnStyleLst>\n        <a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\">\n              <a:shade val=\"95000\"/>\n              <a:satMod val=\"105000\"/>\n            </a:schemeClr>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n        <a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\"/>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n        <a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\"/>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n      </a:lnStyleLst>\n      <a:effectStyleLst>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"38000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"35000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"35000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n          <a:scene3d>\n            <a:camera prst=\"orthographicFront\">\n              <a:rot lat=\"0\" lon=\"0\" rev=\"0\"/>\n            </a:camera>\n            <a:lightRig rig=\"threePt\" dir=\"t\">\n              <a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/>\n            </a:lightRig>\n          </a:scene3d>\n          <a:sp3d>\n            <a:bevelT w=\"63500\" h=\"25400\"/>\n          </a:sp3d>\n        </a:effectStyle>\n      </a:effectStyleLst>\n      <a:bgFillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val=\"phClr\"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"40000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"40000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"45000\"/>\n                <a:shade val=\"99000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"20000\"/>\n                <a:satMod val=\"255000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path=\"circle\">\n            <a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/>\n          </a:path>\n        </a:gradFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"80000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"30000\"/>\n                <a:satMod val=\"200000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path=\"circle\">\n            <a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/>\n          </a:path>\n        </a:gradFill>\n      </a:bgFillStyleLst>\n    </a:fmtScheme>\n  </a:themeElements>\n  <a:objectDefaults>\n    <a:spDef>\n      <a:spPr/>\n      <a:bodyPr/>\n      <a:lstStyle/>\n      <a:style>\n        <a:lnRef idx=\"1\">\n          <a:schemeClr val=\"accent1\"/>\n        </a:lnRef>\n        <a:fillRef idx=\"3\">\n          <a:schemeClr val=\"accent1\"/>\n        </a:fillRef>\n        <a:effectRef idx=\"2\">\n          <a:schemeClr val=\"accent1\"/>\n        </a:effectRef>\n        <a:fontRef idx=\"minor\">\n          <a:schemeClr val=\"lt1\"/>\n        </a:fontRef>\n      </a:style>\n    </a:spDef>\n    <a:lnDef>\n      <a:spPr/>\n      <a:bodyPr/>\n      <a:lstStyle/>\n      <a:style>\n        <a:lnRef idx=\"2\">\n          <a:schemeClr val=\"accent1\"/>\n        </a:lnRef>\n        <a:fillRef idx=\"0\">\n          <a:schemeClr val=\"accent1\"/>\n        </a:fillRef>\n        <a:effectRef idx=\"1\">\n          <a:schemeClr val=\"accent1\"/>\n        </a:effectRef>\n        <a:fontRef idx=\"minor\">\n          <a:schemeClr val=\"tx1\"/>\n        </a:fontRef>\n      </a:style>\n    </a:lnDef>\n  </a:objectDefaults>\n  <a:extraClrSchemeLst/>\n</a:theme>\n"};
+/* ===== core ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PX=12700;
+let deck,cur=0,selId=null,editing=null,hist=[],hi=-1,zoom=100,fitSc=1,sc=1,view='normal',clip=null,lastCell={r:0,c:0},uid=1,dirty=false,fileHandleName=null;
+const IMGS={};
+const TH=[
+ {n:'Office Theme',bg:'#ffffff',tx:'#262626',ac:'#4472c4',ac2:'#ed7d31'},
+ {n:'Dark',bg:'#1f2937',tx:'#f3f4f6',ac:'#38bdf8',ac2:'#fbbf24'},
+ {n:'Ion',bg:'#1e3a5f',tx:'#ffffff',ac:'#f9a826',ac2:'#4fd1c5'},
+ {n:'Facet',bg:'#eef7ec',tx:'#1b3a1b',ac:'#2e9e4f',ac2:'#8bc34a'},
+ {n:'Retrospect',bg:'#fff4e5',tx:'#4a2c0a',ac:'#e36c0a',ac2:'#a64b00'},
+ {n:'Berlin',bg:'#2b0a0a',tx:'#ffffff',ac:'#e03a2f',ac2:'#ff8a65'}];
+const FONTS=['Calibri','Arial','Times New Roman','Verdana','Tahoma','Georgia','Courier New','Cairo','Amiri'];
+const SIZES=[8,9,10,11,12,14,16,18,20,24,28,32,36,40,44,48,54,60,72,96];
+const SHAPES=['rect','round','ellipse','tri','rtri','diamond','pent','hex','star','rarrow','larrow','uarrow','darrow','heart','line'];
+const PRST={rect:'rect',round:'roundRect',ellipse:'ellipse',tri:'triangle',rtri:'rtTriangle',diamond:'diamond',pent:'pentagon',hex:'hexagon',star:'star5',rarrow:'rightArrow',larrow:'leftArrow',uarrow:'upArrow',darrow:'downArrow',heart:'heart',line:'line'};
+const TRANS=['none','fade','push','wipe','zoom','split'];
+const ANIMS=['none','appear','fade','wipe','fly','zoom'];
+const nid=()=>'e'+(uid++).toString(36)+Math.random().toString(36).slice(2,5);
+const T=()=>TH[deck.th]||TH[0];
+const isAr=s=>/[\u0590-\u08FF]/.test(s||'');
+function tint(h,t){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=c=>Math.round(c+(255-c)*t);return'#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function lum(h){const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
+let toastT;function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms)}
+function mkTx(o){return Object.assign({id:nid(),t:'text',x:100,y:100,w:300,h:80,rot:0,text:'',font:'Calibri',size:18,b:0,i:0,u:0,s:0,color:null,align:null,bullet:null,fill:null,line:null,lw:1,va:'t',anim:'none'},o)}
+function layoutEls(name){
+ const W=deck.W,ttl=(o)=>mkTx(Object.assign({ph:'title',size:40,va:'m',h:90,x:48,y:30,w:W-96,hint:'Click to add title — اضغط لإضافة عنوان'},o)),
+ body=(o)=>mkTx(Object.assign({ph:'body',size:28,bullet:'bl',x:48,y:135,w:W-96,h:360,hint:'Click to add text — اضغط لإضافة نص'},o));
+ switch(name){
+  case'title':return[ttl({x:W*.1,y:150,w:W*.8,h:130,size:54,align:'c'}),body({x:W*.2,y:295,w:W*.6,h:90,size:28,bullet:null,align:'c',hint:'Click to add subtitle — العنوان الفرعي'})];
+  case'content':return[ttl(),body()];
+  case'section':return[ttl({x:60,y:170,w:W-120,h:120,size:48,b:1}),body({x:60,y:300,w:W-120,h:70,size:24,bullet:null})];
+  case'two':return[ttl(),body({w:(W-120)/2}),body({x:48+(W-120)/2+24,w:(W-120)/2})];
+  case'titleonly':return[ttl()];
+  default:return[]}}
+const LAYOUTS=[['title','Title Slide','شريحة عنوان'],['content','Title and Content','عنوان ومحتوى'],['section','Section Header','عنوان قسم'],['two','Two Content','محتويين'],['titleonly','Title Only','عنوان فقط'],['blank','Blank','فاضية']];
+function mkSlide(l){return{bg:null,trans:'none',notes:'',els:layoutEls(l)}}
+function newDeck(size){deck={name:'Presentation1',th:0,W:size==='4:3'?720:960,slides:[]};deck.slides.push(mkSlide('title'));cur=0;selId=null;editing=null;hist=[];hi=-1;commit(true);dirty=false}
+const slide=()=>deck.slides[cur];
+const sel=()=>slide().els.find(e=>e.id===selId)||null;
+function snap(){return JSON.stringify(deck)}
+function commit(init){const s=snap();if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;if(!init)dirty=true}
+function restore(){deck=JSON.parse(hist[hi]);if(cur>=deck.slides.length)cur=deck.slides.length-1;if(!slide().els.find(e=>e.id===selId))selId=null;editing=null;refresh()}
+function undo(){if(editing)commitEdit();if(hi>0){hi--;restore()}}
+function redo(){if(hi<hist.length-1){hi++;restore()}}
+/* ===== render ===== */
+const ffam=f=>`"${f}",Carlito,Cairo,"Segoe UI",Tahoma,sans-serif`;
+function shapeSvg(e){const w=e.w,h=e.h,fl=e.fill||'none',st=e.line||'none',lw=e.lw||0;let b;
+ const P=a=>'<polygon points="'+a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
+ switch(e.shape){
+  case'round':b=`<rect width="${w}" height="${h}" rx="${Math.min(w,h)/6}"/>`;break;
+  case'ellipse':b=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}"/>`;break;
+  case'tri':b=P([[w/2,0],[w,h],[0,h]]);break;
+  case'rtri':b=P([[0,0],[w,h],[0,h]]);break;
+  case'diamond':b=P([[w/2,0],[w,h/2],[w/2,h],[0,h/2]]);break;
+  case'pent':b=P([[w/2,0],[w,.382*h],[.809*w,h],[.191*w,h],[0,.382*h]]);break;
+  case'hex':b=P([[.25*w,0],[.75*w,0],[w,h/2],[.75*w,h],[.25*w,h],[0,h/2]]);break;
+  case'star':{const pts=[];for(let k=0;k<10;k++){const r=k%2?.382:1,a=-Math.PI/2+k*Math.PI/5;pts.push([Math.cos(a)*r,Math.sin(a)*r])}
+   const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+   b=P(pts.map(p=>[(p[0]-x0)/(x1-x0)*w,(p[1]-y0)/(y1-y0)*h]));break}
+  case'rarrow':b=P([[0,.3*h],[.6*w,.3*h],[.6*w,0],[w,h/2],[.6*w,h],[.6*w,.7*h],[0,.7*h]]);break;
+  case'larrow':b=P([[w,.3*h],[.4*w,.3*h],[.4*w,0],[0,h/2],[.4*w,h],[.4*w,.7*h],[w,.7*h]]);break;
+  case'uarrow':b=P([[.3*w,h],[.3*w,.4*h],[0,.4*h],[w/2,0],[w,.4*h],[.7*w,.4*h],[.7*w,h]]);break;
+  case'darrow':b=P([[.3*w,0],[.3*w,.6*h],[0,.6*h],[w/2,h],[w,.6*h],[.7*w,.6*h],[.7*w,0]]);break;
+  case'heart':b=`<path d="M${w/2} ${.95*h}C${-.1*w} ${.5*h} ${.1*w} ${-.1*h} ${w/2} ${.25*h}C${.9*w} ${-.1*h} ${1.1*w} ${.5*h} ${w/2} ${.95*h}Z"/>`;break;
+  case'line':return`<svg class="g" viewBox="0 0 ${w} ${h}"><line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="${e.line||'#000'}" stroke-width="${e.lw||2}"/></svg>`;
+  default:b=`<rect width="${w}" height="${h}"/>`}
+ return`<svg class="g" viewBox="0 0 ${w} ${h}" fill="${fl}" stroke="${st}" stroke-width="${lw}" stroke-linejoin="round">${b}</svg>`}
+function txStyle(e){const T0=T();let c=e.color||(e.t==='shape'?'#ffffff':T0.tx);
+ return`font-family:${ffam(e.font)};font-size:${e.size}px;color:${c};font-weight:${e.b?700:400};font-style:${e.i?'italic':'normal'};text-decoration:${[e.u?'underline':'',e.s?'line-through':''].join(' ').trim()||'none'};justify-content:${e.va==='m'?'center':e.va==='b'?'flex-end':'flex-start'};line-height:1.2`}
+function alignCss(a){return a==='l'?'left':a==='c'?'center':a==='r'?'right':a==='j'?'justify':'start'}
+function textNode(e,o){const d=document.createElement('div');d.className='tx'+(e.bullet==='bl'?' bl':e.bullet==='nm'?' nm':'');d.style.cssText=txStyle(e);
+ if(e.t==='shape'&&!e.align)d.style.textAlign='center';else d.style.textAlign=alignCss(e.align);
+ d.setAttribute('data-ph',e.hint||'');
+ if(e.text)e.text.split('\n').forEach(l=>{const p=document.createElement('div');p.className='p';p.dir='auto';p.textContent=l;d.appendChild(p)});
+ return d}
+function tableNode(e){const t=document.createElement('table'),T0=T(),ac=e.tc||T0.ac;
+ e.cells.forEach((r,ri)=>{const tr=t.insertRow();tr.style.height=(e.h/e.cells.length)+'px';r.forEach((c,ci)=>{const td=tr.insertCell();td.textContent=c;td.dir='auto';td.dataset.r=ri;td.dataset.c=ci;
+  const hd=e.hd&&ri===0;td.style.background=hd?ac:(ri%2?tint(ac,.88):tint(ac,.78));td.style.color=hd?'#fff':(e.color||'#262626');td.style.fontFamily=ffam(e.font);td.style.fontSize=e.size+'px';td.style.fontWeight=(hd||e.b)?700:400;if(e.i)td.style.fontStyle='italic';if(e.align)td.style.textAlign=alignCss(e.align)})});return t}
+function posEl(d,e){d.style.left=e.x+'px';d.style.top=e.y+'px';d.style.width=e.w+'px';d.style.height=e.h+'px';d.style.transform=e.rot?`rotate(${e.rot}deg)`:''}
+function mkEl(e){const d=document.createElement('div');d.className='el'+(e.ph?' ph':'')+((e.ph&&!e.text)?' emp':'');d.dataset.id=e.id;posEl(d,e);
+ const n=document.createElement('div');n.className='in';d.appendChild(n);
+ if(e.t==='shape')n.insertAdjacentHTML('beforeend',shapeSvg(e));
+ if(e.t==='image'){const im=document.createElement('img');im.className='pic';im.src=IMGS[e.src]||'';n.appendChild(im)}
+ if(e.t==='table')n.appendChild(tableNode(e));
+ else if(e.t==='text'||e.t==='shape'){if(e.t==='text'&&(e.fill||e.line)){n.style.background=e.fill||'transparent';if(e.line)n.style.border=(e.lw||1)+'px solid '+e.line}n.appendChild(textNode(e))}
+ return d}
+function renderSlide(s,o={}){const d=document.createElement('div');d.className='sl'+(o.nh?' nh':'');d.style.width=deck.W+'px';d.style.height='540px';d.style.background=s.bg||T().bg;d.style.color=T().tx;
+ s.els.forEach(e=>{if(o.show&&e.ph&&!e.text)return;d.appendChild(mkEl(e))});return d}
+function renderCanvas(){const sw=$('#sw');let cv=$('#cv');if(cv)cv.remove();cv=renderSlide(slide());cv.id='cv';sw.insertBefore(cv,sw.firstChild);
+ cv.style.transform=`scale(${sc})`;if(selId)cv.querySelector(`.el[data-id="${selId}"]`)?.classList.add('sel');placeFrame()}
+function thumbW(){return innerWidth<=760?Math.round(76*deck.W/540):118}
+function renderThumbs(){const box=$('#thumbs');box.innerHTML='';const tw=thumbW(),k=tw/deck.W;
+ deck.slides.forEach((s,i)=>{const t=document.createElement('div');t.className='th'+(i===cur?' on':'');t.dataset.i=i;
+  t.innerHTML=`<div class="n">${i+1}</div><div class="fr" style="width:${tw}px;height:${540*k}px"></div>`;const sl=renderSlide(s,{nh:1});sl.style.transform=`scale(${k})`;t.querySelector('.fr').appendChild(sl);box.appendChild(t)});
+ const a=document.createElement('button');a.id='thAdd';a.textContent='＋';a.dataset.id='newslide2';box.appendChild(a);
+ box.querySelector('.th.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function renderSorter(){const b=$('#sorter');b.innerHTML='';const tw=150,k=tw/deck.W;deck.slides.forEach((s,i)=>{const t=document.createElement('div');t.className='th'+(i===cur?' on':'');t.dataset.i=i;t.innerHTML=`<div class="n">${i+1}</div><div class="fr" style="width:${tw}px;height:${540*k}px"></div>`;const sl=renderSlide(s,{nh:1});sl.style.transform=`scale(${k})`;t.querySelector('.fr').appendChild(sl);b.appendChild(t)})}
+function refresh(){if(view==='sorter')renderSorter();renderCanvas();renderThumbs();$('#stSlide').textContent=`Slide ${cur+1} of ${deck.slides.length}`;
+ const nt=$('#notes');if(document.activeElement!==nt)nt.value=slide().notes||'';
+ $('#docName').textContent=deck.name+' - PowerPoint';syncUI();window.coachCheck&&coachCheck()}
+function layoutStage(){const st=$('#stage');const aw=st.clientWidth-24,ah=st.clientHeight-24;if(aw<=0||ah<=0)return;fitSc=Math.max(.1,Math.min(aw/deck.W,ah/540));sc=fitSc*zoom/100;
+ const sw=$('#sw');sw.style.width=deck.W*sc+'px';sw.style.height=540*sc+'px';const cv=$('#cv');if(cv)cv.style.transform=`scale(${sc})`;
+ $('#zRange').value=zoom;$('#zPct').textContent=zoom+'%';placeFrame()}
+function setZoom(z){zoom=Math.max(40,Math.min(300,Math.round(z)));layoutStage()}
+/* ===== selection frame ===== */
+function ensureFrame(){let f=$('#frame');if(f)return f;f=document.createElement('div');f.id='frame';f.innerHTML='<div class="bd"></div>';
+ [['nw',0,0],['n',50,0],['ne',100,0],['e',100,50],['se',100,100],['s',50,100],['sw',0,100],['w',0,50]].forEach(([k,x,y])=>{const h=document.createElement('div');h.className='h';h.dataset.h=k;h.style.left=x+'%';h.style.top=y+'%';f.appendChild(h)});
+ const r=document.createElement('div');r.className='h rot';r.dataset.h='rot';r.style.left='50%';r.style.top='-26px';f.appendChild(r);$('#sw').appendChild(f);return f}
+function placeFrame(){const f=ensureFrame(),e=sel();if(!e||editing||view!=='normal'){f.classList.remove('show');return}
+ f.classList.add('show');f.style.left=e.x*sc+'px';f.style.top=e.y*sc+'px';f.style.width=e.w*sc+'px';f.style.height=e.h*sc+'px';f.style.transform=e.rot?`rotate(${e.rot}deg)`:''}
+function select(id){if(editing&&editing.id!==id)commitEdit();selId=id;$$('#cv .el.sel').forEach(n=>n.classList.remove('sel'));if(id)$(`#cv .el[data-id="${id}"]`)?.classList.add('sel');placeFrame();syncUI();window.coachCheck&&coachCheck()}
+/* ===== text editing ===== */
+function enterEdit(id,td){const e=slide().els.find(x=>x.id===id);if(!e||e.t==='image'||e.t==='line'||(e.t==='shape'&&e.shape==='line'))return;if(editing)commitEdit();
+ const node=$(`#cv .el[data-id="${id}"]`);if(!node)return;let tgt;
+ if(e.t==='table'){tgt=td||node.querySelector('td');if(!tgt)return;lastCell={r:+tgt.dataset.r,c:+tgt.dataset.c}}
+ else{tgt=node.querySelector('.tx');tgt.textContent=e.text;tgt.className=tgt.className.replace(/\b(bl|nm)\b/g,'').trim()}
+ node.classList.add('ed');tgt.classList.add('edt');tgt.contentEditable='plaintext-only';if(tgt.contentEditable!=='plaintext-only')tgt.contentEditable='true';
+ editing={id,tgt,cell:e.t==='table'?{r:+tgt.dataset.r,c:+tgt.dataset.c}:null};placeFrame();tgt.focus();
+ const r=document.createRange();r.selectNodeContents(tgt);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+ tgt.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData||window.clipboardData).getData('text'))};
+ tgt.onblur=()=>{if(editing&&editing.tgt===tgt)commitEdit()}}
+function commitEdit(){if(!editing)return;const{id,tgt,cell}=editing;editing=null;tgt.onblur=null;const e=slide().els.find(x=>x.id===id);if(!e){refresh();return}
+ let v=tgt.innerText.replace(/\u00a0/g,' ');v=v.replace(/\n$/,'');
+ if(cell){if(e.cells[cell.r][cell.c]!==v){e.cells[cell.r][cell.c]=v;commit()}}
+ else if(e.text!==v){e.text=v;commit()}
+ refresh()}
+function rangeSnapshot(){}
+/* ===== interaction ===== */
+let drag=null;
+const stage=$('#stage');
+function swPt(e){const r=$('#sw').getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]}
+stage.addEventListener('pointerdown',e=>{
+ if(view!=='normal')return;
+ const hd=e.target.closest('#frame .h');
+ if(hd){const el=sel();if(!el)return;e.preventDefault();const[px,py]=swPt(e);drag={handle:hd.dataset.h,e0:{...el},cx:el.x+el.w/2,cy:el.y+el.h/2,px,py,moved:false};return}
+ const n=e.target.closest('#cv .el');const id=n&&n.dataset.id;const td=n&&e.target.closest('td');const tdr=td?{r:+td.dataset.r,c:+td.dataset.c}:null;
+ if(editing){if(id===editing.id){if(editing.cell&&tdr&&(tdr.r!==editing.cell.r||tdr.c!==editing.cell.c)){commitEdit();enterEditCell(id,tdr)}return}commitEdit()}
+ if(!id){select(null);return}
+ const el=slide().els.find(x=>x.id===id);if(!el)return;const was=selId===id;select(id);
+ drag={id,sx:e.clientX,sy:e.clientY,ox:el.x,oy:el.y,moved:false,was,tdr}});
+function enterEditCell(id,r){const nd=$(`#cv .el[data-id="${id}"] td[data-r="${r.r}"][data-c="${r.c}"]`);enterEdit(id,nd)}
+addEventListener('pointermove',e=>{if(!drag)return;const el=sel();if(!el)return;
+ if(drag.handle){const[px,py]=swPt(e),h=drag.handle,e0=drag.e0;
+  if(h==='rot'){let a=Math.atan2(py-drag.cy,px-drag.cx)*180/Math.PI+90;a=((a%360)+360)%360;const s=Math.round(a/15)*15;if(Math.abs(a-s)<4)a=s;el.rot=Math.round(a)%360}
+  else{drag.moved=true;const dx=px-drag.px,dy=py-drag.py,r=(e0.rot||0)*Math.PI/180,co=Math.cos(r),si=Math.sin(r);
+   const ldx=dx*co+dy*si,ldy=-dx*si+dy*co,hx=h.includes('e')?1:h.includes('w')?-1:0,hy=h.includes('s')?1:h.includes('n')?-1:0;
+   let nw=Math.max(14,e0.w+hx*ldx),nh=Math.max(14,e0.h+hy*ldy);
+   if(e0.t==='image'&&hx&&hy)nh=nw*e0.h/e0.w;
+   const sx=hx*(nw-e0.w)/2,sy=hy*(nh-e0.h)/2,cx=drag.cx+sx*co-sy*si,cy=drag.cy+sx*si+sy*co;
+   el.w=Math.round(nw);el.h=Math.round(nh);el.x=Math.round(cx-el.w/2);el.y=Math.round(cy-el.h/2)}
+  drag.moved=true;const nd=$(`#cv .el[data-id="${el.id}"]`);if(nd){nd.replaceWith(mkEl(el));$(`#cv .el[data-id="${el.id}"]`).classList.add('sel')}placeFrame();return}
+ const dx=(e.clientX-drag.sx)/sc,dy=(e.clientY-drag.sy)/sc;if(!drag.moved&&Math.hypot(dx,dy)*sc<6)return;drag.moved=true;
+ el.x=Math.round(drag.ox+dx);el.y=Math.round(drag.oy+dy);const nd=$(`#cv .el[data-id="${el.id}"]`);if(nd)posEl(nd,el);placeFrame()});
+function endDrag(){if(!drag)return;const d=drag;drag=null;
+ if(d.moved){commit();renderThumbs();window.coachCheck&&coachCheck()}
+ else if(d.was&&d.id){const el=slide().els.find(x=>x.id===d.id);if(el&&(el.t==='text'||el.t==='shape'||el.t==='table')){el.t==='table'?enterEditCell(d.id,d.tdr||{r:0,c:0}):enterEdit(d.id)}}}
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+$('#thumbs').addEventListener('click',e=>{const a=e.target.closest('#thAdd');if(a){newSlide('content');return}const t=e.target.closest('.th');if(!t)return;const i=+t.dataset.i;
+ if(i===cur&&!editing){openPop(t,POPS.slidemenu());return}if(editing)commitEdit();cur=i;selId=null;refresh()});
+$('#sorter').addEventListener('click',e=>{const t=e.target.closest('.th');if(!t)return;const i=+t.dataset.i;if(i===cur){openPop(t,POPS.slidemenu());return}cur=i;selId=null;refresh()});
+$('#sorter').addEventListener('dblclick',e=>{if(e.target.closest('.th'))setView('normal')});
+$('#notes').addEventListener('input',e=>{slide().notes=e.target.value;dirty=true});
+$('#notes').addEventListener('change',()=>commit());
+addEventListener('keydown',e=>{const k=e.key,mod=e.ctrlKey||e.metaKey;if($('#show').classList.contains('on'))return;
+ if(editing||/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(k==='Escape'&&editing){commitEdit()}return}
+ if(mod&&k==='z'){e.preventDefault();undo()}else if(mod&&(k==='y'||k==='Y')){e.preventDefault();redo()}
+ else if(mod&&k==='s'){e.preventDefault();ACT.save()}else if(mod&&k==='c'){ACT.copy()}else if(mod&&k==='x'){ACT.cut()}else if(mod&&k==='v'){ACT.paste()}
+ else if(k==='Delete'||k==='Backspace'){if(sel()){e.preventDefault();ACT.del()}}
+ else if(k==='F5'){e.preventDefault();ACT.showstart()}
+ else if(k.startsWith('Arrow')&&sel()){e.preventDefault();const s=e.shiftKey?10:1,el=sel();if(k==='ArrowLeft')el.x-=s;if(k==='ArrowRight')el.x+=s;if(k==='ArrowUp')el.y-=s;if(k==='ArrowDown')el.y+=s;commit();renderCanvas()}});
+new ResizeObserver(()=>{layoutStage();renderThumbs()}).observe($('#stage'));
+addEventListener('resize',()=>{layoutStage();renderThumbs()});
+function setView(v){if(editing)commitEdit();view=v;$('#sorter').classList.toggle('show',v==='sorter');$('#bNormal').classList.toggle('on',v==='normal');$('#bSorter').classList.toggle('on',v==='sorter');if(v==='sorter')renderSorter();placeFrame();window.coachCheck&&coachCheck()}
+/* ===== helpers for actions ===== */
+function needSel(){const e=sel();if(!e)toast('اضغط على عنصر الأول عشان تختاره 👆');return e}
+function setP(k,v){const e=needSel();if(!e)return false;if(editing)commitEdit();e[k]=v;commit();refresh();return true}
+function addEl(e,edit){const s=slide();s.els.push(e);selId=e.id;commit();refresh();if(edit)enterEdit(e.id)}
+function newSlide(l){if(editing)commitEdit();deck.slides.splice(cur+1,0,mkSlide(l));cur++;selId=null;commit();refresh()}
+function applyLayout(l){if(editing)commitEdit();const s=slide(),olds=s.els.filter(e=>e.ph==='title'||e.ph==='body'),keep=s.els.filter(e=>!(e.ph==='title'||e.ph==='body'));
+ const ts=olds.filter(e=>e.ph==='title'),bs=olds.filter(e=>e.ph==='body');const ne=layoutEls(l);
+ ne.forEach(n=>{const o=(n.ph==='title'?ts:bs).shift();if(o){n.text=o.text}});
+ s.els=keep.concat([...ne,...[...ts,...bs].filter(o=>o.text)]);selId=null;commit();refresh()}
+function cloneEl(e){const c=JSON.parse(JSON.stringify(e));c.id=nid();return c}
+function dupSlide(){if(editing)commitEdit();const c=JSON.parse(JSON.stringify(slide()));c.els.forEach(e=>e.id=nid());deck.slides.splice(cur+1,0,c);cur++;selId=null;commit();refresh()}
+function delSlide(){if(deck.slides.length<2){toast('لازم تفضل شريحة واحدة على الأقل');return}if(editing)commitEdit();deck.slides.splice(cur,1);cur=Math.min(cur,deck.slides.length-1);selId=null;commit();refresh()}
+function moveSlide(d){const j=cur+d;if(j<0||j>=deck.slides.length)return;const[s]=deck.slides.splice(cur,1);deck.slides.splice(j,0,s);cur=j;commit();refresh()}
+function zorder(m){const e=needSel();if(!e)return;const a=slide().els,i=a.indexOf(e);a.splice(i,1);if(m==='front')a.push(e);else if(m==='back')a.unshift(e);else if(m==='fwd')a.splice(Math.min(a.length,i+1),0,e);else a.splice(Math.max(0,i-1),0,e);commit();refresh()}
+function alignTo(m){const e=needSel();if(!e)return;const W=deck.W;if(m==='l')e.x=0;if(m==='c')e.x=Math.round((W-e.w)/2);if(m==='r')e.x=W-e.w;if(m==='t')e.y=0;if(m==='m')e.y=Math.round((540-e.h)/2);if(m==='b')e.y=540-e.h;commit();refresh()}
+function insertImage(file){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+ const g=c.getContext('2d');const png=/png|gif|webp|svg/.test(file.type);if(!png){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);
+ const url=c.toDataURL(png?'image/png':'image/jpeg',.9),key='img'+(uid++);IMGS[key]=url;const maxw=deck.W*.6,maxh=540*.7,f=Math.min(maxw/c.width,maxh/c.height),w=Math.round(c.width*f),h=Math.round(c.height*f);
+ addEl({id:nid(),t:'image',x:Math.round((deck.W-w)/2),y:Math.round((540-h)/2),w,h,rot:0,src:key,anim:'none'});toast('تمت إضافة الصورة ✅')};im.src=fr.result};fr.readAsDataURL(file)}
+$('#picIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)insertImage(f)});
+function addTable(r,c){const W=deck.W,w=W-160,h=Math.min(380,r*52);addEl({id:nid(),t:'table',x:80,y:Math.max(110,Math.round((540-h)/2)),w,h,rot:0,cells:Array.from({length:r},()=>Array(c).fill('')),hd:1,tc:T().ac,font:'Calibri',size:r*c>20?14:20,b:0,i:0,color:null,align:null,anim:'none'});lastCell={r:0,c:0}}
+function tblOp(op){const e=needSel();if(!e||e.t!=='table'){toast('اختار الجدول الأول');return}if(editing)commitEdit();const R=e.cells.length,C=e.cells[0].length,r=Math.min(lastCell.r,R-1),c=Math.min(lastCell.c,C-1);
+ if(op==='addrow'){e.cells.splice(r+1,0,Array(C).fill(''));e.h+=e.h/R}
+ else if(op==='addcol'){e.cells.forEach(x=>x.splice(c+1,0,''))}
+ else if(op==='delrow'){if(R<2){toast('لازم يفضل صف واحد');return}e.cells.splice(r,1);e.h-=e.h/R}
+ else if(op==='delcol'){if(C<2){toast('لازم يفضل عمود واحد');return}e.cells.forEach(x=>x.splice(c,1))}
+ else if(op==='hd')e.hd=e.hd?0:1;
+ commit();refresh()}
+/* ===== actions ===== */
+const ACT={
+ paste(){if(!clip){toast('مفيش حاجة منسوخة');return}const c=cloneEl(clip);c.x+=20;c.y+=20;clip.x+=20;clip.y+=20;addEl(c)},
+ cut(){const e=needSel();if(!e)return;clip=JSON.parse(JSON.stringify(e));ACT.del()},
+ copy(){const e=needSel();if(!e)return;clip=JSON.parse(JSON.stringify(e));toast('تم النسخ ✅')},
+ dup(){const e=needSel();if(!e)return;const c=cloneEl(e);c.x+=20;c.y+=20;addEl(c)},
+ del(){const e=sel();if(!e)return;if(editing)commitEdit();slide().els=slide().els.filter(x=>x!==e);selId=null;commit();refresh()},
+ dupslide:dupSlide,delslide:delSlide,
+ grow(){const e=needSel();if(!e)return;const i=SIZES.findIndex(s=>s>e.size);setP('size',i<0?e.size+8:SIZES[i])},
+ shrink(){const e=needSel();if(!e)return;let i=-1;SIZES.forEach((s,k)=>{if(s<e.size)i=k});setP('size',i<0?Math.max(6,e.size-2):SIZES[i])},
+ bold(){const e=needSel();if(e)setP('b',e.b?0:1)},italic(){const e=needSel();if(e)setP('i',e.i?0:1)},underline(){const e=needSel();if(e)setP('u',e.u?0:1)},strike(){const e=needSel();if(e)setP('s',e.s?0:1)},
+ clearfmt(){const e=needSel();if(!e)return;Object.assign(e,{b:0,i:0,u:0,s:0,color:null,font:'Calibri'});commit();refresh()},
+ bullets(){const e=needSel();if(e)setP('bullet',e.bullet==='bl'?null:'bl')},numbers(){const e=needSel();if(e)setP('bullet',e.bullet==='nm'?null:'nm')},
+ al(){setP('align','l')},ac(){setP('align','c')},ar(){setP('align','r')},aj(){setP('align','j')},vt(){setP('va','t')},vm(){setP('va','m')},vb(){setP('va','b')},
+ textbox(){addEl(mkTx({ph:'tb',hint:'Type here — اكتب هنا',x:Math.round(deck.W/2-150),y:220,w:300,h:60,size:24}),true)},
+ picture(){$('#picIn').click()},
+ rotr(){const e=needSel();if(e)setP('rot',((e.rot||0)+90)%360)},rotl(){const e=needSel();if(e)setP('rot',((e.rot||0)+270)%360)},
+ front(){zorder('front')},back(){zorder('back')},fwd(){zorder('fwd')},bwd(){zorder('bwd')},
+ addrow(){tblOp('addrow')},addcol(){tblOp('addcol')},delrow(){tblOp('delrow')},delcol(){tblOp('delcol')},hdrow(){tblOp('hd')},
+ vnormal(){setView('normal')},vsorter(){setView('sorter')},
+ vnotes(){$('#notesbar').classList.toggle('show');layoutStage();syncUI()},
+ vgrid(){$('#grid').classList.toggle('on');layoutStage();syncUI()},
+ zfit(){setZoom(100)},z100(){setZoom(100)},
+ trall(){deck.slides.forEach(s=>s.trans=slide().trans);commit();toast('تم تطبيق الانتقال على كل الشرايح ✅')},
+ trprev(){ACT.showcur()},anprev(){ACT.showcur()},
+ undo,redo,
+ save(){window.doSave&&doSave(false)},
+ showstart(){startShow(0)},showcur(){startShow(cur)}};
+TRANS.forEach(t=>ACT['tr_'+t]=()=>{slide().trans=t;commit();syncUI();window.coachCheck&&coachCheck();if(t!=='none')ACT.trprevQuiet&&0});
+ANIMS.forEach(a=>ACT['an_'+a]=()=>{const e=needSel();if(!e)return;e.anim=a;commit();syncUI();window.coachCheck&&coachCheck()});
+/* ===== popovers ===== */
+const PAL=['#000000','#404040','#7f7f7f','#bfbfbf','#ffffff','#c00000','#ff0000','#ffc000','#ffff00','#92d050','#00b050','#00b0f0','#0070c0','#002060','#7030a0','#ff66cc'];
+function palette(list,cb,extra){const cols=[];['','#','##'].forEach(()=>{});
+ const rows=[PAL,[...TH.map(t=>t.ac),...TH.map(t=>t.ac2)].slice(0,16),PAL.map(c=>tint(c,.6)).slice(0,16)];
+ let h='<div class="sw">'+rows.flat().map(c=>`<div data-v="${c}" style="background:${c}"></div>`).join('')+'</div>';
+ (extra||[]).forEach(x=>h+=`<div class="swl pi" data-v="${x[0]}">${x[1]}</div>`);return h}
+const POPS={
+ newslide(){return{html:'<div class="lay">'+LAYOUTS.map(l=>`<div data-v="${l[0]}">${laySvg(l[0])}${l[1]}<br><small>${l[2]}</small></div>`).join('')+'</div>',pick:v=>newSlide(v)}},
+ layout(){return{html:'<div class="lay">'+LAYOUTS.map(l=>`<div data-v="${l[0]}">${laySvg(l[0])}${l[1]}<br><small>${l[2]}</small></div>`).join('')+'</div>',pick:v=>applyLayout(v)}},
+ slidemenu(){return{html:[['new','＋ New Slide — شريحة جديدة'],['dup','⎘ Duplicate Slide — تكرار'],['up','↑ Move Up — فوق'],['down','↓ Move Down — تحت'],['del','🗑 Delete Slide — حذف']].map(x=>`<div class="pi" data-v="${x[0]}">${x[1]}</div>`).join(''),pick:v=>({new:()=>newSlide('content'),dup:dupSlide,up:()=>moveSlide(-1),down:()=>moveSlide(1),del:delSlide})[v]()}},
+ fontname(){return{html:FONTS.map(f=>`<div class="pi" data-v="${f}" style="font-family:${ffam(f)}">${f}</div>`).join(''),pick:v=>setP('font',v)}},
+ fontsize(){return{html:SIZES.map(s=>`<div class="pi" data-v="${s}">${s}</div>`).join(''),pick:v=>setP('size',+v),h:300}},
+ fcolor(){return{html:palette(0,0,[['auto','Automatic — تلقائي']]),pick:v=>setP('color',v==='auto'?null:v)}},
+ fill(){return{html:palette(0,0,[['none','No Fill — بدون تعبئة']]),pick:v=>{const e=needSel();if(!e)return;if(e.t==='table')setP('tc',v);else if(e.t!=='image')setP('fill',v==='none'?null:v)}}},
+ outline(){return{html:palette(0,0,[['none','No Outline — بدون حدود'],['w1','Weight 1pt'],['w3','Weight 3pt'],['w6','Weight 6pt']]),pick:v=>{const e=needSel();if(!e)return;if(v==='none')setP('line',null);else if(v[0]==='w'){e.lw=+v.slice(1);if(!e.line)e.line=T().ac2;commit();refresh()}else{e.line=v;if(!e.lw)e.lw=1;commit();refresh()}}}},
+ shpfill(){return POPS.fill()},shpline(){return POPS.outline()},
+ arrange(){return{html:[['front','Bring to Front — لقدّام'],['back','Send to Back — لورا'],['fwd','Bring Forward'],['bwd','Send Backward'],['rotr','Rotate Right 90°'],['rotl','Rotate Left 90°'],['alL','Align Left'],['alC','Align Center'],['alR','Align Right'],['alT','Align Top'],['alM','Align Middle'],['alB','Align Bottom']].map(x=>`<div class="pi" data-v="${x[0]}">${x[1]}</div>`).join(''),pick:v=>v.startsWith('al')?alignTo(v[2].toLowerCase()):ACT[v]()}},
+ shapes(){return{html:'<div class="shp">'+SHAPES.map(s=>`<div data-v="${s}">${shapeSvg({shape:s,w:30,h:30,fill:'#d9e1f2',line:'#2f528f',lw:2})}</div>`).join('')+'</div>',pick:v=>{const W=deck.W,ln=v==='line',w=ln?240:200,h=ln?20:140;addEl(mkTx({t:'shape',shape:v,x:Math.round((W-w)/2),y:Math.round((540-h)/2),w,h,fill:ln?null:T().ac,line:ln?T().ac:null,lw:ln?4:0,color:'#ffffff',align:'c',va:'m',size:24}))}}},
+ table(){let h='<div class="tg">';for(let r=0;r<6;r++)for(let c=0;c<8;c++)h+=`<div data-v="${r+1}x${c+1}" data-r="${r}" data-c="${c}"></div>`;h+='</div><div class="tgl">Insert Table — اختار عدد الصفوف × الأعمدة</div>';
+  return{html:h,pick:v=>{const[r,c]=v.split('x').map(Number);addTable(r,c)},after(p){const L=p.querySelector('.tgl');p.addEventListener('pointerover',e=>{const g=e.target.closest('.tg div');if(!g)return;const r=+g.dataset.r,c=+g.dataset.c;p.querySelectorAll('.tg div').forEach(x=>x.classList.toggle('s',+x.dataset.r<=r&&+x.dataset.c<=c));L.textContent=`${r+1} × ${c+1} Table`})}}},
+ icons(){const E='😀😍👍🎉⭐❤️✅❌⚠️💡📌📚🎓💻📱🏠🚗✈️🌍☀️🌙🔥🎵📷🔔';return{html:'<div class="sy">'+[...E.match(/\p{Extended_Pictographic}\uFE0F?/gu)].map(c=>`<div data-v="${c}">${c}</div>`).join('')+'</div>',pick:v=>addEl(mkTx({text:v,x:Math.round(deck.W/2-60),y:200,w:120,h:120,size:72,align:'c',va:'m'}))}},
+ bgcolor(){return{html:palette(0,0,[['theme','Theme default — الافتراضي'],['all','Apply current color to All slides']]),pick:v=>{if(v==='theme'){slide().bg=null}else if(v==='all'){const b=slide().bg;deck.slides.forEach(s=>s.bg=b)}else slide().bg=v;commit();refresh()}}},
+ slidesize(){return{html:'<div class="pi" data-v="16:9">Widescreen (16:9)</div><div class="pi" data-v="4:3">Standard (4:3)</div>',pick:v=>{const W=v==='4:3'?720:960;if(W===deck.W)return;const k=W/deck.W;deck.slides.forEach(s=>s.els.forEach(e=>{e.x=Math.round(e.x*k);e.w=Math.round(e.w*k)}));deck.W=W;commit();layoutStage();refresh()}}},
+ tblcolor(){return POPS.fill()}};
+function laySvg(l){const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f||'#9db3e0'}"/>`;let b='';
+ if(l==='title')b=r(10,22,60,10)+r(20,38,40,6,'#c7d2ec');else if(l==='content')b=r(6,5,68,8)+r(6,18,68,30,'#c7d2ec');else if(l==='section')b=r(6,18,68,10)+r(6,32,40,6,'#c7d2ec');
+ else if(l==='two')b=r(6,5,68,8)+r(6,18,32,30,'#c7d2ec')+r(42,18,32,30,'#c7d2ec');else if(l==='titleonly')b=r(6,5,68,8);
+ return`<svg viewBox="0 0 80 50"><rect width="80" height="50" fill="#fff" stroke="#bbb"/>${b}</svg>`}
+let popDef=null,popBtn=null;
+function openPop(btn,def){closePop();const p=$('#pop');p.innerHTML=def.html;p.style.display='block';popDef=def;popBtn=btn;p.style.maxHeight=(def.h||Math.round(innerHeight*.6))+'px';
+ const r=btn.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;let x=Math.min(Math.max(4,r.left),innerWidth-pw-4),y=r.bottom+2;if(y+ph>innerHeight-8)y=Math.max(4,r.top-ph-2);p.style.left=x+'px';p.style.top=y+'px';def.after&&def.after(p);btn.classList.add('open');window.coachCheck&&coachCheck()}
+function closePop(){const p=$('#pop');p.style.display='none';p.innerHTML='';popDef=null;if(popBtn)popBtn.classList.remove('open');popBtn=null}
+$('#pop').addEventListener('click',e=>{const it=e.target.closest('[data-v]');if(!it||!popDef)return;const d=popDef;closePop();d.pick(it.dataset.v)});
+addEventListener('pointerdown',e=>{if(popDef&&!e.target.closest('#pop')&&!(popBtn&&popBtn.contains(e.target)))closePop()},true);
+$('#ribbon').addEventListener('scroll',closePop);
+/* ===== ribbon ===== */
+const I={
+ paste:'<rect x="4" y="4" width="12" height="14" rx="1"/><path d="M7.5 4V2.5h5V4M7 9h6M7 12h6M7 15h4"/>',
+ newslide:'<rect x="2.5" y="5" width="12" height="10" rx="1"/><path d="M16 2v5M13.5 4.5h5"/>',
+ shapes:'<rect x="2.5" y="9" width="8" height="8" rx="1"/><circle cx="13" cy="7" r="4.5"/>',
+ pic:'<rect x="2.5" y="4" width="15" height="12" rx="1"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 15l4.5-4.5 3 3 3-3.5 3.5 4"/>',
+ table:'<rect x="2.5" y="3.5" width="15" height="13"/><path d="M2.5 8h15M2.5 12h15M7.5 3.5v13M12.5 3.5v13"/>',
+ tbox:'<rect x="2.5" y="4" width="15" height="12" rx="1" stroke-dasharray="2 2"/><path d="M6 8h8M10 8v6"/>',
+ play:'<rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M8.5 6.5v4l4-2z" fill="currentColor"/><path d="M6 17h8M10 13.5V17"/>',
+ playc:'<rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M8.5 6.5v4l4-2z" fill="currentColor"/><path d="M6 17h8M10 13.5V17"/><circle cx="16" cy="16" r="3" fill="#fff"/>',
+ size:'<rect x="3" y="5" width="14" height="9"/><path d="M3 17h14M6 15.5v3M14 15.5v3"/>',
+ bg:'<rect x="3" y="3.5" width="14" height="13" rx="1"/><path d="M3 12l4-4 4 4 2-2 4 4" />',
+ icon:'<circle cx="10" cy="10" r="7"/><circle cx="7.5" cy="8.5" r=".8" fill="currentColor"/><circle cx="12.5" cy="8.5" r=".8" fill="currentColor"/><path d="M6.5 12a4 4 0 007 0"/>',
+ eyes:'<path d="M1.5 10S5 4.5 10 4.5 18.5 10 18.5 10 15 15.5 10 15.5 1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.5"/>'};
+const ico=p=>`<svg viewBox="0 0 20 20">${p}</svg>`;
+const lines=a=>{const w=[14,9,14,9];const x=i=>a==='l'||a==='j'?3:a==='c'?10-w[i]/2:17-w[i];return ico([0,1,2,3].map(i=>`<path d="M${x(i)} ${4+i*4}h${a==='j'?14:w[i]}"/>`).join(''))};
+const vl=a=>ico(`<rect x="3" y="3" width="14" height="14"/><path d="M6 ${a==='t'?6:a==='m'?10:14}h8"/>`);
+const BIG=(id,ic,lb)=>`<button class="rb big" data-id="${id}">${ic}<span>${lb}</span></button>`;
+const SM=(id,ic,lb)=>`<button class="rb sb" data-id="${id}">${ic}<span>${lb}</span></button>`;
+const IB=(id,ic)=>`<button class="rb" data-id="${id}">${ic}</button>`;
+const COL=(...a)=>`<div class="col">${a.join('')}</div>`,ROW=(...a)=>`<div class="row">${a.join('')}</div>`;
+const GRP=(l,...a)=>`<div class="grp"><div class="gb">${a.join('')}</div><div class="gl">${l}</div></div>`;
+const AR={paste:'لصق',cut:'قص',copy:'نسخ',dup:'تكرار العنصر',newslide:'شريحة جديدة',newslide2:'شريحة جديدة',layout:'تخطيط الشريحة',dupslide:'تكرار الشريحة',delslide:'حذف الشريحة',fontname:'نوع الخط',fontsize:'حجم الخط',grow:'تكبير الخط',shrink:'تصغير الخط',bold:'غامق',italic:'مائل',underline:'تحته خط',strike:'يتوسطه خط',fcolor:'لون الخط',clearfmt:'مسح التنسيق',bullets:'نقط',numbers:'ترقيم',al:'محاذاة لليسار',ac:'توسيط',ar:'محاذاة لليمين',aj:'ضبط',vt:'محاذاة لأعلى',vm:'منتصف',vb:'أسفل',shapes:'أشكال',fill:'تعبئة الشكل',outline:'حدود الشكل',arrange:'ترتيب',textbox:'مربع نص',picture:'صورة',table:'جدول',icons:'رموز وأيقونات',bgcolor:'لون الخلفية',slidesize:'حجم الشريحة',trall:'تطبيق على الكل',trprev:'معاينة',anprev:'معاينة',showstart:'تشغيل من البداية',showcur:'تشغيل من الشريحة الحالية',vnormal:'العرض العادي',vsorter:'فارز الشرائح',vnotes:'الملاحظات',vgrid:'خطوط الشبكة',zfit:'ملائمة النافذة',z100:'100%',rotr:'تدوير يمين',rotl:'تدوير يسار',front:'إحضار للأمام',back:'إرسال للخلف',fwd:'للأمام خطوة',bwd:'للخلف خطوة',del:'حذف',addrow:'إضافة صف',addcol:'إضافة عمود',delrow:'حذف صف',delcol:'حذف عمود',hdrow:'صف العنوان',tblcolor:'لون الجدول',shpfill:'تعبئة الشكل',shpline:'حدود الشكل',align:'محاذاة',save:'حفظ',undo:'تراجع',redo:'إعادة'};
+TRANS.forEach(t=>AR['tr_'+t]='انتقال '+t);ANIMS.forEach(a=>AR['an_'+a]='حركة '+a);
+const colA=`<span class="colA">A<i id="colbar"></i></span>`;
+const thBtn=i=>`<button class="rb big" data-id="th_${i}"><span style="display:block;width:44px;height:30px;border:1px solid #888;background:${TH[i].bg};position:relative"><b style="position:absolute;left:4px;top:4px;color:${TH[i].tx};font-size:11px">Aa</b><i style="position:absolute;right:3px;bottom:3px;width:14px;height:6px;background:${TH[i].ac}"></i></span><span>${TH[i].n}</span></button>`;
+const TRL={none:'None',fade:'Fade',push:'Push',wipe:'Wipe',zoom:'Zoom',split:'Split'},ANL={none:'None',appear:'Appear',fade:'Fade',wipe:'Wipe',fly:'Fly In',zoom:'Zoom'};
+const PANELS={
+ Home:GRP('Clipboard',BIG('paste',ico(I.paste),'Paste'),COL(SM('cut','✂','Cut'),SM('copy','⧉','Copy'),SM('dup','⎘','Duplicate')))+
+  GRP('Slides',BIG('newslide',ico(I.newslide),'New Slide ▾'),COL(SM('layout','▦','Layout ▾'),SM('dupslide','⎘','Dup. Slide'),SM('delslide','🗑','Del. Slide')))+
+  GRP('Font',COL(ROW(`<div class="box" id="fontname" data-id="fontname"><span>Calibri</span></div>`,`<div class="box" id="fontsize" data-id="fontsize"><span>18</span></div>`,IB('grow','A<sup>+</sup>'),IB('shrink','A<sup>−</sup>')),ROW(IB('bold','<b>B</b>'),IB('italic','<i>I</i>'),IB('underline','<u>U</u>'),IB('strike','<s>S</s>'),IB('fcolor',colA),IB('clearfmt','✖'))))+
+  GRP('Paragraph',COL(ROW(IB('bullets','•≡'),IB('numbers','1≡'),IB('al',lines('l')),IB('ac',lines('c')),IB('ar',lines('r')),IB('aj',lines('j'))),ROW(IB('vt',vl('t')),IB('vm',vl('m')),IB('vb',vl('b')))))+
+  GRP('Drawing',BIG('shapes',ico(I.shapes),'Shapes ▾'),COL(SM('fill','🎨','Shape Fill ▾'),SM('outline','▭','Shape Outline ▾'),SM('arrange','⧉','Arrange ▾'))),
+ Insert:GRP('Slides',BIG('newslide',ico(I.newslide),'New Slide ▾'))+GRP('Tables',BIG('table',ico(I.table),'Table ▾'))+GRP('Images',BIG('picture',ico(I.pic),'Pictures'))+
+  GRP('Illustrations',BIG('shapes',ico(I.shapes),'Shapes ▾'),BIG('icons',ico(I.icon),'Icons ▾'))+GRP('Text',BIG('textbox',ico(I.tbox),'Text Box')),
+ Design:GRP('Themes',...TH.map((_,i)=>thBtn(i)))+GRP('Customize',BIG('slidesize',ico(I.size),'Slide Size ▾'),BIG('bgcolor',ico(I.bg),'Format Background ▾')),
+ Transitions:GRP('Transition to This Slide',...TRANS.map(t=>BIG('tr_'+t,ico('<rect x="2" y="4" width="10" height="8"/><rect x="8" y="8" width="10" height="8" fill="#f1cfc5"/>'),TRL[t])))+GRP('Timing',BIG('trall',ico('<rect x="2" y="3" width="9" height="7"/><rect x="9" y="10" width="9" height="7"/>'),'Apply To All'))+GRP('Preview',BIG('trprev',ico(I.play),'Preview')),
+ Animations:GRP('Animation (اختار عنصر الأول)',...ANIMS.map(a=>BIG('an_'+a,ico('<circle cx="10" cy="10" r="6"/><path d="M10 6v8M6 10h8"/>'),ANL[a])))+GRP('Preview',BIG('anprev',ico(I.play),'Preview')),
+ SlideShow:GRP('Start Slide Show',BIG('showstart',ico(I.play),'From Beginning'),BIG('showcur',ico(I.playc),'From Current Slide')),
+ View:GRP('Presentation Views',BIG('vnormal',ico('<rect x="2.5" y="3.5" width="15" height="11"/><path d="M6 17.5h8"/>'),'Normal'),BIG('vsorter',ico('<rect x="2.5" y="3.5" width="6" height="5"/><rect x="11.5" y="3.5" width="6" height="5"/><rect x="2.5" y="11.5" width="6" height="5"/><rect x="11.5" y="11.5" width="6" height="5"/>'),'Slide Sorter'),BIG('vnotes',ico('<rect x="3" y="3" width="14" height="14"/><path d="M6 7h8M6 10h8M6 13h5"/>'),'Notes'))+
+  GRP('Show',BIG('vgrid',ico('<path d="M3 3h14v14H3zM3 8h14M3 13h14M8 3v14M13 3v14"/>'),'Gridlines'))+GRP('Zoom',BIG('zfit',ico('<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>'),'Fit to Window'),BIG('z100',ico('<circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/>'),'100%')),
+ Format:GRP('Shape Styles',BIG('fill',ico('<rect x="4" y="3" width="12" height="11"/><path d="M4 17h12"/>'),'Shape Fill ▾'),BIG('outline',ico('<rect x="4" y="4" width="12" height="12" fill="none"/>'),'Shape Outline ▾'))+
+  GRP('Arrange',BIG('front',ico('<rect x="3" y="3" width="9" height="9"/><rect x="8" y="8" width="9" height="9" fill="#f1cfc5"/>'),'Bring to Front'),BIG('back',ico('<rect x="8" y="8" width="9" height="9"/><rect x="3" y="3" width="9" height="9" fill="#f1cfc5"/>'),'Send to Back'),COL(SM('rotr','↻','Rotate 90°'),SM('arrange','⧉','Align ▾'),SM('del','🗑','Delete'))),
+ Table:GRP('Rows & Columns',BIG('addrow',ico('<rect x="3" y="3" width="14" height="9"/><path d="M3 7.5h14M10 14v4M8 16h4"/>'),'Insert Row'),BIG('addcol',ico('<rect x="3" y="3" width="9" height="14"/><path d="M7.5 3v14M14 10h4M16 8v4"/>'),'Insert Column'),BIG('delrow',ico('<rect x="3" y="3" width="14" height="9"/><path d="M3 7.5h14M7 15h6"/>'),'Delete Row'),BIG('delcol',ico('<rect x="3" y="3" width="9" height="14"/><path d="M7.5 3v14M14 10h4"/>'),'Delete Column'))+
+  GRP('Options',BIG('hdrow',ico('<rect x="3" y="3" width="14" height="14"/><path d="M3 7h14" stroke-width="3"/>'),'Header Row'))+GRP('Table Styles',BIG('fill',ico('<rect x="3" y="3" width="14" height="14"/><path d="M3 8h14M3 12h14"/>'),'Table Color ▾'))};
+const rib=$('#ribbon');rib.innerHTML=Object.keys(PANELS).map(k=>`<div class="rp${k==='Home'?' on':''}" data-p="${k}">${PANELS[k]}</div>`).join('');
+let curTab='Home';
+function showTab(t){if(t==='File'){fileMenu();return}curTab=t;$$('.tab[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.rp').forEach(p=>p.classList.toggle('on',p.dataset.p===t));rib.classList.remove('collapsed');rib.scrollLeft=0;closePop();window.coachCheck&&coachCheck()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab[data-tab]');if(b)showTab(b.dataset.tab)});
+$('#colbtn').addEventListener('click',()=>{rib.classList.toggle('collapsed');$('#colbtn').textContent=rib.classList.contains('collapsed')?'▼':'▲';layoutStage()});
+let lpT=null,lpDone=false;
+function dispatch(b){const id=b.dataset.id;if(!id)return;
+ if(id.startsWith('th_')){deck.th=+id.slice(3);deck.slides.forEach(s=>s.bg=null);commit();refresh();return}
+ const pid=id==='newslide2'?'newslide':id==='shpfill'?'fill':id;
+ if(POPS[pid]&&!(pid==='fill'&&0)){if(popBtn===b){closePop();return}if(editing&&['fill','outline','arrange'].includes(pid))commitEdit();openPop(b,POPS[pid]());return}
+ if(ACT[id])ACT[id](b)}
+document.addEventListener('mousedown',e=>{if(e.target.closest('#ribbon,.titlebar,#thumbs button'))e.preventDefault()});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#ribbon [data-id],.qa[data-id]');if(!b)return;lpDone=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;const a=b.dataset.ar||AR[b.dataset.id];if(a)toast('💬 '+a,1800)},550)});
+['pointerup','pointercancel','pointermove'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='pointermove'&&Math.abs(e.movementX)+Math.abs(e.movementY)<2)return;clearTimeout(lpT)}));
+document.addEventListener('click',e=>{const b=e.target.closest('#ribbon [data-id],.qa[data-id],#thAdd');if(!b)return;if(lpDone){lpDone=false;return}
+ const id=b.dataset.id;if(b.classList.contains('qa')){if(id==='save')ACT.save();else ACT[id]&&ACT[id]();return}dispatch(b)});
+$('#docName').addEventListener('click',()=>fileMenu());
+/* ===== UI sync ===== */
+function syncUI(){const e=sel();const on=(id,v)=>$$(`#ribbon [data-id="${id}"]`).forEach(b=>b.classList.toggle('on',!!v));
+ on('bold',e&&e.b);on('italic',e&&e.i);on('underline',e&&e.u);on('strike',e&&e.s);on('bullets',e&&e.bullet==='bl');on('numbers',e&&e.bullet==='nm');
+ ['l','c','r','j'].forEach(a=>on('a'+a,e&&e.align===a));['t','m','b'].forEach(a=>on('v'+a,e&&e.va===a));
+ const fn=$('#fontname span'),fs=$('#fontsize span');if(fn)fn.textContent=e&&e.font||'Calibri';if(fs)fs.textContent=e?e.size:18;
+ $('#colbar')&&($('#colbar').style.background=(e&&e.color)||'#e00');
+ TRANS.forEach(t=>on('tr_'+t,slide().trans===t));ANIMS.forEach(a=>on('an_'+a,e&&(e.anim||'none')===a));
+ deck.slides&&TH.forEach((_,i)=>on('th_'+i,deck.th===i));on('vnotes',$('#notesbar').classList.contains('show'));on('vgrid',$('#grid')?.classList.contains('on'));on('hdrow',e&&e.hd);
+ const fm=$('.tab[data-tab="Format"]'),tb=$('.tab[data-tab="Table"]');fm.hidden=!(e&&e.t!=='table');tb.hidden=!(e&&e.t==='table');if(e&&e.t==='image')fm.textContent='Picture Format';else fm.textContent='Shape Format';
+ if((curTab==='Format'&&fm.hidden)||(curTab==='Table'&&tb.hidden))showTab('Home');
+ $('#bNotes').classList.toggle('on',$('#notesbar').classList.contains('show'))}
+$('#bNotes').onclick=()=>ACT.vnotes();$('#bNormal').onclick=()=>setView('normal');$('#bSorter').onclick=()=>setView('sorter');$('#bShow').onclick=()=>ACT.showcur();
+$('#zOut').onclick=()=>setZoom(zoom-10);$('#zIn').onclick=()=>setZoom(zoom+10);$('#zRange').oninput=e=>setZoom(+e.target.value);$('#zFit').onclick=()=>setZoom(100);
+{const g=document.createElement('div');g.id='grid';$('#sw').appendChild(g)}
+/* ===== PPTX writer ===== */
+const NSS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const XL='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const em=v=>Math.round(v*PX),hx=c=>String(c).replace('#','').toUpperCase();
+const sf=c=>`<a:solidFill><a:srgbClr val="${hx(c)}"/></a:solidFill>`;
+let zipP=null;function loadZip(){if(window.JSZip)return Promise.resolve();if(zipP)return zipP;return zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=res;s.onerror=()=>{zipP=null;rej(new Error('jszip'))};document.head.appendChild(s)})}
+function runPr(e,rtl,color,extraB){const sz=Math.round(e.size*100);const col=color||e.color||(e.t==='shape'?'#ffffff':T().tx);
+ return`<a:rPr lang="${rtl?'ar-EG':'en-US'}" sz="${sz}" b="${(e.b||extraB)?1:0}" i="${e.i?1:0}"${e.u?' u="sng"':''}${e.s?' strike="sngStrike"':''} dirty="0">${sf(col)}<a:latin typeface="${X(e.font)}"/><a:cs typeface="${X(e.font)}"/></a:rPr>`}
+function paras(e,text,o={}){const out=[];text.split('\n').forEach(l=>{const rtl=isAr(l);let al=e.align||(e.t==='shape'||o.center?'c':null);
+  const a={l:'l',c:'ctr',r:'r',j:'just'}[al]||(rtl?'r':'l');const bu=e.bullet&&!o.nobu;
+  const pp=`<a:pPr algn="${a}" rtl="${rtl?1:0}"${bu?' marL="342900" indent="-342900"':' marL="0" indent="0"'}>${bu?(e.bullet==='nm'?'<a:buFont typeface="+mj-lt"/><a:buAutoNum type="arabicPeriod"/>':'<a:buFont typeface="Arial"/><a:buChar char="•"/>'):'<a:buNone/>'}</a:pPr>`;
+  out.push(l?`<a:p>${pp}<a:r>${runPr(e,rtl,o.color,o.bold)}<a:t>${X(l)}</a:t></a:r></a:p>`:`<a:p>${pp}<a:endParaRPr lang="en-US" sz="${Math.round(e.size*100)}" dirty="0"/></a:p>`)});return out.join('')}
+function xfrm(e,tag='a:xfrm',line){let y=e.y,h=e.h;if(line){y=e.y+e.h/2;h=0}return`<${tag}${e.rot?` rot="${Math.round(e.rot*60000)}"`:''}><a:off x="${em(e.x)}" y="${em(y)}"/><a:ext cx="${em(e.w)}" cy="${em(h)}"/></${tag}>`}
+function spXml(e,id){const isL=e.t==='shape'&&e.shape==='line',prst=e.t==='shape'?PRST[e.shape]||'rect':'rect';
+ const fill=e.fill?sf(e.fill):'<a:noFill/>',ln=e.line?`<a:ln w="${em(e.lw||1)}">${sf(e.line)}</a:ln>`:'<a:ln><a:noFill/></a:ln>';
+ const anc={t:'t',m:'ctr',b:'b'}[e.va]||'t';
+ const body=isL?'':`<p:txBody><a:bodyPr wrap="square" lIns="152400" tIns="101600" rIns="152400" bIns="101600" rtlCol="0" anchor="${anc}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras(e,e.text||'')}</p:txBody>`;
+ return`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${e.t==='shape'?'Shape':'TextBox'} ${id}"/><p:cNvSpPr${e.t==='text'?' txBox="1"':''}/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm(e,'a:xfrm',isL)}<a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fill}${ln}</p:spPr>${body}</p:sp>`}
+function tblXml(e,id){const R=e.cells.length,C=e.cells[0].length,cw=Math.floor(em(e.w)/C),rh=Math.floor(em(e.h)/R),ac=e.tc||T().ac;
+ const bd=['L','R','T','B'].map(k=>`<a:ln${k} w="12700">${sf('#ffffff')}</a:ln${k}>`).join('');
+ const rows=e.cells.map((r,ri)=>`<a:tr h="${rh}">`+r.map(c=>{const hd=e.hd&&ri===0,bg=hd?ac:(ri%2?tint(ac,.88):tint(ac,.78));
+  return`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${paras(e,c,{color:hd?'#ffffff':(e.color||'#262626'),bold:hd,nobu:1})}</a:txBody><a:tcPr marL="101600" marR="101600" marT="50800" marB="50800" anchor="ctr">${bd}${sf(bg)}</a:tcPr></a:tc>`}).join('')+'</a:tr>').join('');
+ return`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>${xfrm(e,'p:xfrm')}<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="${e.hd?1:0}" bandRow="1"/><a:tblGrid>${('<a:gridCol w="'+cw+'"/>').repeat(C)}</a:tblGrid>${rows}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`}
+function picXml(e,id,rid){return`<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Picture ${id}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xfrm(e)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`}
+const TRX={fade:'<p:fade/>',push:'<p:push dir="u"/>',wipe:'<p:wipe dir="l"/>',zoom:'<p:zoom dir="in"/>',split:'<p:split orient="horz" dir="out"/>'};
+function timingXml(ents){if(!ents.length)return'';let n=3;const nx=()=>n++;
+ const tgt=id=>`<p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl>`;
+ const set=id=>`<p:set><p:cBhvr><p:cTn id="${nx()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>${tgt(id)}<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>`;
+ const eff=(id,f)=>`<p:animEffect transition="in" filter="${f}"><p:cBhvr><p:cTn id="${nx()}" dur="500"/>${tgt(id)}</p:cBhvr></p:animEffect>`;
+ const an=(id,a,f,t)=>`<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="${nx()}" dur="500" fill="hold"/>${tgt(id)}<p:attrNameLst><p:attrName>${a}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="${f}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="${t}"/></p:val></p:tav></p:tavLst></p:anim>`;
+ const P={appear:[1,0],fade:[10,0],wipe:[22,8],fly:[2,4],zoom:[53,16]};
+ const clicks=ents.map(({id,a})=>{const[pid,sub]=P[a];const c1=nx(),c2=nx(),c3=nx();let b=set(id);
+  if(a==='fade')b+=eff(id,'fade');else if(a==='wipe')b+=eff(id,'wipe(left)');else if(a==='fly')b+=an(id,'ppt_x','#ppt_x','#ppt_x')+an(id,'ppt_y','1+#ppt_h/2','#ppt_y');else if(a==='zoom')b+=an(id,'ppt_w','0','#ppt_w')+an(id,'ppt_h','0','#ppt_h')+eff(id,'fade');
+  return`<p:par><p:cTn id="${c1}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${c2}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${c3}" presetID="${pid}" presetClass="entr" presetSubtype="${sub}" fill="hold" grpId="0" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${b}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`}).join('');
+ const bld=ents.filter(x=>x.sp).map(x=>`<p:bldP spid="${x.id}" grpId="0" animBg="1"/>`).join('');
+ return`<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${clicks}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>${bld?`<p:bldLst>${bld}</p:bldLst>`:''}</p:timing>`}
+const REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+const relsXml=a=>XL+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+a.map(([id,t,tg])=>`<Relationship Id="${id}" Type="${REL}${t}" Target="${tg}"/>`).join('')+'</Relationships>';
+function scaleX(xml,k){return k===1?xml:xml.replace(/<a:off x="(\d+)"/g,(m,v)=>`<a:off x="${Math.round(v*k)}"`).replace(/<a:ext cx="(\d+)"/g,(m,v)=>`<a:ext cx="${Math.round(v*k)}"`)}
+async function buildPptx(){await loadZip();const z=new JSZip(),N=deck.slides.length,k=deck.W===960?4/3:1;
+ let ct='<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/>'+
+ '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/theme/theme2.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/><Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>';
+ const prel=[['rId1','slideMaster','slideMasters/slideMaster1.xml'],['rId2','presProps','presProps.xml'],['rId3','viewProps','viewProps.xml'],['rId4','theme','theme/theme1.xml'],['rId5','tableStyles','tableStyles.xml'],['rId6','notesMaster','notesMasters/notesMaster1.xml']];
+ let ids='',mi=0;const media={};
+ for(let i=0;i<N;i++){const s=deck.slides[i],sn=i+1;let sh='',rels=[['rId1','slideLayout','../slideLayouts/slideLayout1.xml']],rn=2,id=2,ents=[];
+  s.els.forEach(e=>{if(e.ph&&!e.text)return;const myid=id++;
+   if(e.t==='image'){const url=IMGS[e.src]||'';const m=/^data:image\/(\w+);base64,(.*)$/.exec(url);if(!m)return;const ext=m[1]==='jpeg'||m[1]==='jpg'?'jpeg':'png';const nm='image'+(++mi)+'.'+(ext==='jpeg'?'jpeg':'png');media[nm]=m[2];const rid='rId'+(rn++);rels.push([rid,'image','../media/'+nm]);sh+=picXml(e,myid,rid)}
+   else if(e.t==='table')sh+=tblXml(e,myid);else sh+=spXml(e,myid);
+   if(e.anim&&e.anim!=='none')ents.push({id:myid,a:e.anim,sp:e.t!=='image'&&e.t!=='table'})});
+  const bg=sf(s.bg||T().bg);const tr=s.trans&&TRX[s.trans]?`<p:transition spd="med">${TRX[s.trans]}</p:transition>`:'';
+  z.file(`ppt/slides/slide${sn}.xml`,XL+`<p:sld ${NSS}><p:cSld><p:bg><p:bgPr>${bg}<a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${sh}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>${tr}${timingXml(ents)}</p:sld>`);
+  if((s.notes||'').trim()){rels.push(['rId'+rn,'notesSlide',`../notesSlides/notesSlide${sn}.xml`]);
+   const np=s.notes.split('\n').map(l=>l?`<a:p><a:r><a:rPr lang="${isAr(l)?'ar-EG':'en-US'}" dirty="0"/><a:t>${X(l)}</a:t></a:r></a:p>`:'<a:p><a:endParaRPr lang="en-US"/></a:p>').join('');
+   z.file(`ppt/notesSlides/notesSlide${sn}.xml`,XL+`<p:notes ${NSS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="2" name="Slide Image Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1" noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg"/></p:nvPr></p:nvSpPr><p:spPr/></p:sp><p:sp><p:nvSpPr><p:cNvPr id="3" name="Notes Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>${np}</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>`);
+   z.file(`ppt/notesSlides/_rels/notesSlide${sn}.xml.rels`,relsXml([['rId1','notesMaster','../notesMasters/notesMaster1.xml'],['rId2','slide',`../slides/slide${sn}.xml`]]));
+   ct+=`<Override PartName="/ppt/notesSlides/notesSlide${sn}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml"/>`}
+  z.file(`ppt/slides/_rels/slide${sn}.xml.rels`,relsXml(rels));
+  ct+=`<Override PartName="/ppt/slides/slide${sn}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`;
+  prel.push(['rId'+(10+i),'slide',`slides/slide${sn}.xml`]);ids+=`<p:sldId id="${256+i}" r:id="rId${10+i}"/>`}
+ for(const nm in media)z.file('ppt/media/'+nm,media[nm],{base64:true});
+ z.file('[Content_Types].xml',XL+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+ct+'</Types>');
+ z.file('_rels/.rels',relsXml([['rId1','officeDocument','ppt/presentation.xml'],['rId2','extended-properties','docProps/app.xml']]).replace('</Relationships>','<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>').replace(REL+'extended-properties','http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties'));
+ z.file('ppt/presentation.xml',XL+`<p:presentation ${NSS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:notesMasterIdLst><p:notesMasterId r:id="rId6"/></p:notesMasterIdLst><p:sldIdLst>${ids}</p:sldIdLst><p:sldSz cx="${em(deck.W)}" cy="${em(540)}"/><p:notesSz cx="6858000" cy="9144000"/>${TPL.DEFTEXT}</p:presentation>`);
+ z.file('ppt/_rels/presentation.xml.rels',relsXml(prel));
+ z.file('ppt/slideMasters/slideMaster1.xml',scaleX(TPL.MASTER,k));z.file('ppt/slideMasters/_rels/slideMaster1.xml.rels',relsXml([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],['rId2','theme','../theme/theme1.xml']]));
+ z.file('ppt/slideLayouts/slideLayout1.xml',scaleX(TPL.LAYOUT,k));z.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels',relsXml([['rId1','slideMaster','../slideMasters/slideMaster1.xml']]));
+ z.file('ppt/theme/theme1.xml',TPL.THEME);z.file('ppt/theme/theme2.xml',TPL.THEME2);
+ z.file('ppt/notesMasters/notesMaster1.xml',TPL.NOTESMASTER);z.file('ppt/notesMasters/_rels/notesMaster1.xml.rels',relsXml([['rId1','theme','../theme/theme2.xml']]));
+ z.file('ppt/presProps.xml',TPL.PRESPROPS);z.file('ppt/viewProps.xml',TPL.VIEWPROPS);z.file('ppt/tableStyles.xml',TPL.TBLSTYLES);
+ const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+ z.file('docProps/core.xml',XL+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X(deck.name)}</dc:title><dc:creator>PowerPoint Simulator</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`);
+ z.file('docProps/app.xml',XL+'<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Office PowerPoint</Application><Slides>'+N+'</Slides></Properties>');
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'})}
+/* ===== PPTX reader ===== */
+const PRST_R=Object.fromEntries(Object.entries(PRST).map(([a,b])=>[b,a]));Object.assign(PRST_R,{flowChartProcess:'rect',snip1Rect:'rect',plaque:'rect',triangle:'tri',rightTriangle:'rtri',star4:'star',star6:'star',star8:'star',rightArrowCallout:'rarrow',curvedRightArrow:'rarrow',bentArrow:'rarrow',homePlate:'rarrow',chevron:'rarrow'});
+const lname=n=>n.localName,kids=(n,nm)=>[...n.children].filter(c=>lname(c)===nm),kid=(n,nm)=>kids(n,nm)[0]||null,desc=(n,nm)=>n?[...n.getElementsByTagNameNS('*',nm)]:[];
+function parseXml(t){return new DOMParser().parseFromString(t,'application/xml')}
+function resolvePath(base,t){if(t[0]==='/')return t.slice(1);const p=base.split('/');p.pop();t.split('/').forEach(s=>{if(s==='..')p.pop();else if(s!=='.')p.push(s)});return p.join('/')}
+async function relsOf(zip,path){const rp=path.replace(/([^/]+)$/,'_rels/$1.rels'),f=zip.file(rp),m={};if(!f)return m;const d=parseXml(await f.async('string'));desc(d.documentElement,'Relationship').forEach(r=>{m[r.getAttribute('Id')]={type:r.getAttribute('Type').split('/').pop(),path:r.getAttribute('TargetMode')==='External'?r.getAttribute('Target'):resolvePath(path,r.getAttribute('Target'))}});return m}
+async function readPptx(buf){await loadZip();const zip=await JSZip.loadAsync(buf);const pf=zip.file('ppt/presentation.xml');if(!pf)throw new Error('not pptx');
+ const pd=parseXml(await pf.async('string')).documentElement,prel=await relsOf(zip,'ppt/presentation.xml');
+ const sz=desc(pd,'sldSz')[0];const cx=+sz.getAttribute('cx'),cy=+sz.getAttribute('cy'),k=540/(cy/PX),W=Math.round(cx/PX*k);
+ const out={name:'Presentation1',th:0,W:W>=900?960:W<=740&&W>=700?720:W,slides:[]};
+ const tk=v=>v*k/PX;
+ /* theme + master */
+ const mrid=desc(pd,'sldMasterId')[0].getAttribute('r:id')||[...desc(pd,'sldMasterId')[0].attributes].find(a=>a.localName==='id'&&a.prefix==='r').value;
+ const mpath=prel[mrid].path,mdoc=parseXml(await zip.file(mpath).async('string')).documentElement,mrel=await relsOf(zip,mpath);
+ const thp=Object.values(mrel).find(r=>r.type==='theme'),thd=parseXml(await zip.file(thp.path).async('string')).documentElement,CS={};
+ const cs=desc(thd,'clrScheme')[0];if(cs)[...cs.children].forEach(c=>{const v=c.firstElementChild;CS[lname(c)]='#'+(v.getAttribute('lastClr')||v.getAttribute('val'))});
+ const cm=desc(mdoc,'clrMap')[0],CM={};if(cm)[...cm.attributes].forEach(a=>CM[a.name]=a.value);
+ const scheme=n=>{n=CM[n]||n;if(n==='phClr')return null;return CS[n]||CS[{bg1:'lt1',tx1:'dk1',bg2:'lt2',tx2:'dk2'}[n]]||null};
+ const clr=n=>{if(!n)return null;const f=n.firstElementChild;if(!f)return null;let c=null;const l=lname(f);
+  if(l==='srgbClr')c='#'+f.getAttribute('val');else if(l==='sysClr')c='#'+(f.getAttribute('lastClr')||'000000');else if(l==='schemeClr')c=scheme(f.getAttribute('val'));
+  if(!c)return null;let r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  [...f.children].forEach(m=>{const v=+m.getAttribute('val')/100000;const ln=lname(m);if(ln==='lumMod'){r*=v;g*=v;b*=v}else if(ln==='lumOff'){r+=(255-r)*v;g+=(255-g)*v;b+=(255-b)*v}else if(ln==='tint'){r=255-(255-r)*v;g=255-(255-g)*v;b=255-(255-b)*v}else if(ln==='shade'){r*=v;g*=v;b*=v}});
+  return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')};
+ const solid=sp=>{const s=sp&&kid(sp,'solidFill');return s?clr(s):undefined};
+ const bgOf=doc=>{const b=desc(doc,'bg')[0];if(!b)return undefined;const bp=kid(b,'bgPr');if(bp){const s=kid(bp,'solidFill');if(s)return clr(s)}const br=kid(b,'bgRef');if(br)return clr(br);return undefined};
+ const mbg=bgOf(mdoc)||scheme('bg1')||'#ffffff',defTx=scheme('tx1')||'#262626';
+ const tstyle=nm=>{const st=desc(mdoc,nm)[0];const l=st&&desc(st,'lvl1pPr')[0];const d=l&&kid(l,'defRPr');return{sz:d&&d.getAttribute('sz')?+d.getAttribute('sz')/100:null,bu:l&&kid(l,'buChar')?1:0,algn:l&&l.getAttribute('algn')}};
+ const TS={title:tstyle('titleStyle'),body:tstyle('bodyStyle')};
+ const phGeom=(doc,type,idx)=>{for(const sp of desc(doc,'sp')){const ph=desc(sp,'ph')[0];if(!ph)continue;const t=ph.getAttribute('type')||'body',i=ph.getAttribute('idx');const x=desc(sp,'xfrm')[0];if(!x)continue;
+   const same=(idx!=null&&i===idx)||(idx==null&&(t===type));if(same)return x}return null};
+ const phStyle=(doc,type,idx)=>{for(const sp of desc(doc,'sp')){const ph=desc(sp,'ph')[0];if(!ph)continue;const t=ph.getAttribute('type')||'body',i=ph.getAttribute('idx');if((idx!=null&&i===idx)||(idx==null&&t===type)){const ls=kid(kid(sp,'txBody')||sp,'lstStyle'),l1=ls&&kid(ls,'lvl1pPr');if(!l1)return null;const d=kid(l1,'defRPr');return{sz:d&&d.getAttribute('sz')?+d.getAttribute('sz')/100:null,algn:l1.getAttribute('algn'),bu:kid(l1,'buChar')?1:kid(l1,'buNone')?-1:0}}}return null};
+ const mTitle=desc(mdoc,'sp').find(s=>{const p=desc(s,'ph')[0];return p&&/title/i.test(p.getAttribute('type')||'')});
+ const sldIds=desc(pd,'sldId');
+ for(const sid of sldIds){const rid=[...sid.attributes].find(a=>a.localName==='id'&&a.prefix==='r').value,spath=prel[rid].path;
+  const sdoc=parseXml(await zip.file(spath).async('string')).documentElement,srel=await relsOf(zip,spath);
+  const lay=Object.values(srel).find(r=>r.type==='slideLayout');let ldoc=null;if(lay&&zip.file(lay.path))ldoc=parseXml(await zip.file(lay.path).async('string')).documentElement;
+  const sl={bg:null,trans:'none',notes:'',els:[]};
+  let bg=bgOf(sdoc);if(bg===undefined&&ldoc)bg=bgOf(ldoc);if(bg===undefined)bg=mbg;if(bg&&bg.toLowerCase()!=='#ffffff')sl.bg=bg;
+  const tree=desc(sdoc,'spTree')[0];
+  const walk=async(node,tf)=>{for(const n of [...node.children]){const l=lname(n);
+   if(l==='grpSp'){const gx=desc(kid(n,'grpSpPr')||n,'xfrm')[0];let t2=tf;if(gx){const off=kid(gx,'off'),ext=kid(gx,'ext'),co=kid(gx,'chOff'),ce=kid(gx,'chExt');if(off&&co&&ce&&+ce.getAttribute('cx')&&+ce.getAttribute('cy')){const sx=+ext.getAttribute('cx')/+ce.getAttribute('cx'),sy=+ext.getAttribute('cy')/+ce.getAttribute('cy');t2={f:(x,y)=>tf.f(+off.getAttribute('x')+(x-+co.getAttribute('x'))*sx,+off.getAttribute('y')+(y-+co.getAttribute('y'))*sy),sx:tf.sx*sx,sy:tf.sy*sy}}}await walk(n,t2);continue}
+   if(!['sp','pic','graphicFrame','cxnSp'].includes(l))continue;
+   const ph=desc(kid(n,'nvSpPr')||kid(n,'nvPicPr')||kid(n,'nvGraphicFramePr')||n,'ph')[0];const ptype=ph&&(ph.getAttribute('type')||'body'),pidx=ph&&ph.getAttribute('idx');
+   let xf=l==='graphicFrame'?kid(n,'xfrm'):desc(kid(n,'spPr')||n,'xfrm')[0];
+   if(!xf&&ph){const t2=ptype==='ctrTitle'?'title':ptype==='subTitle'?'body':ptype;xf=(ldoc&&(phGeom(ldoc,ptype,pidx)||phGeom(ldoc,t2,null)))||phGeom(mdoc,t2,null)}
+   if(!xf)continue;const off=kid(xf,'off'),ext=kid(xf,'ext');if(!off||!ext)continue;
+   let[x0,y0]=tf.f(+off.getAttribute('x'),+off.getAttribute('y'));const w0=+ext.getAttribute('cx')*tf.sx,h0=+ext.getAttribute('cy')*tf.sy;
+   const o={id:nid(),x:Math.round(tk(x0)),y:Math.round(tk(y0)),w:Math.max(8,Math.round(tk(w0))),h:Math.round(tk(h0)),rot:xf.getAttribute('rot')?Math.round(+xf.getAttribute('rot')/60000)%360:0,anim:'none'};
+   o.sid=desc(n,'cNvPr')[0].getAttribute('id');
+   if(l==='pic'){const bl=desc(n,'blip')[0],rr=bl&&srel[[...bl.attributes].find(a=>a.localName==='embed').value];if(!rr||!zip.file(rr.path))continue;const ext2=rr.path.split('.').pop().toLowerCase();
+    const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp'}[ext2];if(!mime)continue;const key='img'+(uid++);IMGS[key]='data:'+mime+';base64,'+await zip.file(rr.path).async('base64');Object.assign(o,{t:'image',src:key});sl.els.push(o);continue}
+   if(l==='graphicFrame'){const tb=desc(n,'tbl')[0];if(!tb)continue;const rows=kids(tb,'tr');const cells=rows.map(r=>kids(r,'tc').map(tc=>desc(tc,'p').map(p=>desc(p,'t').map(t=>t.textContent).join('')).join('\n')));
+    const fr=desc(tb,'r')[0],rp=fr&&kid(fr,'rPr');const tc0=desc(rows[0],'tcPr')[0];const tcf=tc0&&solid(tc0);const tpr=kid(tb,'tblPr');
+    Object.assign(o,{t:'table',cells,hd:tpr&&tpr.getAttribute('firstRow')==='1'?1:0,tc:tcf||T().ac,font:'Calibri',size:rp&&rp.getAttribute('sz')?Math.round(+rp.getAttribute('sz')/100*k):18,b:0,i:0,color:null,align:null});if(cells.length&&cells[0].length)sl.els.push(o);continue}
+   /* sp / cxnSp */
+   const spPr=kid(n,'spPr'),geom=spPr&&kid(spPr,'prstGeom'),prst=geom?geom.getAttribute('prst'):'rect';
+   let shape=PRST_R[prst]||'rect';const isTx=desc(n,'cNvSpPr')[0]&&desc(n,'cNvSpPr')[0].getAttribute('txBox')==='1';
+   const style=kid(n,'style');let fill=spPr?solid(spPr):undefined;if(fill===undefined&&spPr&&kid(spPr,'noFill'))fill=null;if(fill===undefined&&style&&!ph){const fr=kid(style,'fillRef');fill=fr&&fr.getAttribute('idx')!=='0'?clr(fr):null}if(fill===undefined)fill=null;
+   let line=null,lw=0;const lnn=spPr&&kid(spPr,'ln');if(lnn){if(kid(lnn,'noFill'))line=null;else{const c=solid(lnn);if(c){line=c;lw=lnn.getAttribute('w')?+lnn.getAttribute('w')/PX*k:1}}}
+   if(!lnn&&style&&!ph&&!isTx){const lr=kid(style,'lnRef');if(lr&&lr.getAttribute('idx')!=='0'){line=clr(lr);lw=2}}
+   if(l==='cxnSp'||shape==='line'){shape='line';o.y=Math.round(o.y+o.h/2-10);o.h=20;if(!line)line=defTx;if(!lw)lw=2}
+   /* text */
+   const tbd=kid(n,'txBody');let text='',font='Calibri',size=null,b=0,i=0,u=0,s=0,color=null,align=null,bullet=null,va=null;
+   if(tbd){const ps=kids(tbd,'p'),lines=[];let first=true;
+    ps.forEach(p=>{let cur='';[...p.children].forEach(c=>{const cl=lname(c);if(cl==='r'||cl==='fld'){const t=kid(c,'t');cur+=t?t.textContent:'';const rp=kid(c,'rPr');if(rp&&first&&t&&t.textContent.trim()){first=false;if(rp.getAttribute('sz'))size=+rp.getAttribute('sz')/100;b=rp.getAttribute('b')==='1'?1:0;i=rp.getAttribute('i')==='1'?1:0;u=rp.getAttribute('u')&&rp.getAttribute('u')!=='none'?1:0;s=rp.getAttribute('strike')&&rp.getAttribute('strike')!=='noStrike'?1:0;const lt=kid(rp,'latin');if(lt&&lt.getAttribute('typeface')&&lt.getAttribute('typeface')[0]!=='+')font=lt.getAttribute('typeface');color=solid(rp)||null}}else if(cl==='br'){lines.push(cur);cur=''}});lines.push(cur)});
+    text=lines.join('\n');const p0=ps[0],pp=p0&&kid(p0,'pPr');if(pp){const al=pp.getAttribute('algn');align={l:'l',ctr:'c',r:'r',just:'j'}[al]||null;if(kid(pp,'buChar'))bullet='bl';else if(kid(pp,'buAutoNum'))bullet='nm';}
+    const bp=kid(tbd,'bodyPr');if(bp){const an=bp.getAttribute('anchor');va=an==='ctr'?'m':an==='b'?'b':an==='t'?'t':null;const na=kid(bp,'normAutofit');if(na&&na.getAttribute('fontScale')&&size)size*= +na.getAttribute('fontScale')/100000}}
+   const isTitle=ptype==='title'||ptype==='ctrTitle',isBody=ph&&!isTitle&&ptype!=='sldNum'&&ptype!=='dt'&&ptype!=='ftr';
+   if(ph&&(ptype==='sldNum'||ptype==='dt'||ptype==='ftr')&&!text)continue;
+   const lst=ph&&ldoc?(phStyle(ldoc,ptype,pidx)||phStyle(ldoc,ptype==='subTitle'?'body':ptype,null)):null;
+   if(size==null&&lst&&lst.sz)size=lst.sz;if(!align&&lst&&lst.algn)align={l:'l',ctr:'c',r:'r',just:'j'}[lst.algn]||null;if(bullet===null&&lst&&lst.bu===1)bullet='bl';
+   if(size==null)size=isTitle?(TS.title.sz||44):isBody?(TS.body.sz||28):18;
+   if(isBody&&bullet===null&&TS.body.bu&&!(lst&&lst.bu===-1)&&!(tbd&&desc(tbd,'buNone').length)&&ptype==='body')bullet='bl';
+   if(va==null)va=isTitle?'m':'t';
+   if(!color)color=ph||!sl.bg?null:null;
+   if(!color&&!ph&&defTx&&defTx.toLowerCase()!=='#262626'&&defTx.toLowerCase()!=='#000000')color=defTx;
+   if(!color&&ph&&defTx&&defTx.toLowerCase()!=='#000000'&&defTx.toLowerCase()!=='#262626')color=defTx;
+   if(!align&&isTitle&&TS.title.algn==='ctr')align='c';
+   const isSh=fill||line||shape!=='rect'||(spPr&&geom&&!isTx&&!ph);
+   Object.assign(o,{t:isSh&&!ph?'shape':'text',shape,text,font,size:Math.max(6,Math.round(size*k)),b,i,u,s,color:isSh&&!ph?(color||'#ffffff'):color,align,bullet,fill,line,lw:Math.round(lw*10)/10,va});
+   if(ph&&!text){o.ph=isTitle?'title':'body';o.hint=isTitle?'Click to add title — اضغط لإضافة عنوان':'Click to add text — اضغط لإضافة نص'}
+   sl.els.push(o)}};
+  await walk(tree,{f:(x,y)=>[x,y],sx:1,sy:1});
+  /* transition */
+  const tr=desc(sdoc,'transition')[0];if(tr){const f=tr.firstElementChild;const nm=f?lname(f):'';sl.trans=({fade:'fade',push:'push',wipe:'wipe',cover:'push',pull:'push',zoom:'zoom',split:'split'})[nm]||(f&&nm?'fade':'none')}
+  /* animations */
+  const tm=desc(sdoc,'timing')[0];if(tm)desc(tm,'cTn').forEach(c=>{if(c.getAttribute('presetClass')==='entr'){const a={1:'appear',10:'fade',22:'wipe',2:'fly',53:'zoom'}[c.getAttribute('presetID')]||'fade';const t=desc(c,'spTgt')[0];if(t){const el=sl.els.find(e=>e.sid===t.getAttribute('spid'));if(el)el.anim=a}}});
+  sl.els.forEach(e=>delete e.sid);
+  /* notes */
+  const nr=Object.values(srel).find(r=>r.type==='notesSlide');if(nr&&zip.file(nr.path)){const nd=parseXml(await zip.file(nr.path).async('string')).documentElement;
+   const nb=desc(nd,'sp').find(s=>{const p=desc(s,'ph')[0];return p&&p.getAttribute('type')==='body'});if(nb)sl.notes=desc(nb,'p').map(p=>desc(p,'t').map(t=>t.textContent).join('')).join('\n').trim()}
+  out.slides.push(sl)}
+ if(!out.slides.length)out.slides.push(mkSlide('title'));return out}
+/* ===== modal / file ===== */
+function modal(html){$('#mbx').innerHTML=html;$('#modal').classList.add('show')}
+function closeModal(){$('#modal').classList.remove('show');$('#mbx').innerHTML=''}
+$('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal()});
+let savedOnce=false;
+const clean=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,60)||'Presentation1';
+function fileMenu(){if(editing)commitEdit();
+ modal(`<h3>📁 File</h3><div class="fm">${[['new','🆕 New — عرض جديد'],['open','📂 Open — فتح ملف .pptx'],['save','💾 Save — حفظ'],['saveas','📝 Save As — حفظ باسم'],['print','🖨️ Print / PDF — طباعة'],['share','📤 Share — مشاركة'],['info','ℹ️ Info — معلومات العرض']].map(x=>`<label data-f="${x[0]}" style="cursor:pointer">${x[1]}</label>`).join('')}</div><div class="bt"><button onclick="closeModal()">إغلاق</button></div>`);
+ $$('#mbx [data-f]').forEach(b=>b.onclick=()=>fileAct(b.dataset.f))}
+function fileAct(f){closeModal();
+ if(f==='new')newPrompt();else if(f==='open')$('#openIn').click();else if(f==='save')doSave(false);else if(f==='saveas')doSave(true);else if(f==='print')doPrint();else if(f==='share')doShare();
+ else if(f==='info'){const n=deck.slides.reduce((a,s)=>a+s.els.length,0);modal(`<h3>ℹ️ معلومات</h3><table class="st"><tr><td>الاسم</td><td>${esc(deck.name)}</td></tr><tr><td>عدد الشرايح</td><td>${deck.slides.length}</td></tr><tr><td>عدد العناصر</td><td>${n}</td></tr><tr><td>المقاس</td><td>${deck.W===960?'16:9':'4:3'}</td></tr></table><div class="bt"><button class="pr" onclick="closeModal()">تمام</button></div>`)}}
+function newPrompt(){modal(`<h3>🆕 عرض جديد</h3><p>اختار مقاس العرض:</p><div class="bt"><button class="pr" id="n169">Widescreen 16:9</button><button id="n43">Standard 4:3</button></div><div class="bt"><button onclick="closeModal()">إلغاء</button></div>`);
+ $('#n169').onclick=()=>{closeModal();newDeck('16:9');layoutStage();refresh()};$('#n43').onclick=()=>{closeModal();newDeck('4:3');layoutStage();refresh()}}
+function doSave(as){if(editing)commitEdit();
+ if(as||!deck.named){modal(`<h3>💾 حفظ الملف</h3><label>اسم الملف:</label><input type="text" id="fnm" value="${esc(deck.name)}"><div class="bt"><button class="pr" id="fok">حفظ</button><button onclick="closeModal()">إلغاء</button></div>`);
+  $('#fok').onclick=()=>{deck.name=clean($('#fnm').value);deck.named=1;closeModal();hist[hi]=snap();doSave(false)};setTimeout(()=>$('#fnm')&&$('#fnm').select(),50);return}
+ savedOnce=true;window.coachCheck&&coachCheck();toast('⏳ بجهز الملف…');
+ buildPptx().then(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=deck.name+'.pptx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);dirty=false;toast('✅ تم الحفظ: '+deck.name+'.pptx',3000);refresh()}).catch(err=>{console.error(err);toast('❗ الحفظ محتاج إنترنت أول مرة (مكتبة الضغط)',3500)})}
+async function doShare(){try{const b=await buildPptx(),f=new File([b],deck.name+'.pptx',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:deck.name});else toast('المشاركة مش متاحة هنا، استخدم Save')}catch(e){if(e.name!=='AbortError')toast('❗ مقدرتش أشارك الملف')}}
+$('#openIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{toast('⏳ بفتح الملف…');const d=await readPptx(await f.arrayBuffer());d.name=clean(f.name.replace(/\.pptx$/i,''));d.named=1;deck=d;cur=0;selId=null;editing=null;hist=[];hi=-1;commit(true);dirty=false;layoutStage();refresh();toast('✅ تم فتح '+f.name)}catch(err){console.error(err);toast('❗ الملف ده مش ملف PowerPoint (.pptx) سليم',3500)}});
+function doPrint(){if(editing)commitEdit();const a=$('#printArea');a.innerHTML='';deck.slides.forEach(s=>{const pg=document.createElement('div');pg.className='pg';pg.style.cssText=`width:${deck.W}px;height:540px`;const sl=renderSlide(s,{show:1});pg.appendChild(sl);a.appendChild(pg)});
+ $('#pageRule').textContent=`@page{size:${deck.W}px 540px;margin:0}`;setTimeout(()=>{window.print()},100)}
+/* ===== slide show ===== */
+let sh=null;
+function showScale(){const W=deck.W,k=Math.min(innerWidth/W,innerHeight/540),st=$('#showStg');st.style.width=W*k+'px';st.style.height=540*k+'px';st.style.left=(innerWidth-W*k)/2+'px';st.style.top=(innerHeight-540*k)/2+'px';return k}
+function mkView(i){const k=showScale(),v=document.createElement('div');v.className='sv';v.style.cssText='position:absolute;inset:0;overflow:hidden;background:#000';const sl=renderSlide(deck.slides[i],{show:1});sl.style.transform=`scale(${k})`;v.appendChild(sl);
+ const pend=[];[...sl.querySelectorAll('.el')].forEach(n=>{const e=deck.slides[i].els.find(x=>x.id===n.dataset.id);if(e&&e.anim&&e.anim!=='none'){n.style.visibility='hidden';pend.push({n,e})}});v._pend=pend;v._k=k;return v}
+function startShow(i){if(editing)commitEdit();sh={i:-1,busy:false,v:null};$('#show').classList.add('on');const r=document.documentElement.requestFullscreen;try{r&&r.call(document.documentElement).catch(()=>{})}catch(e){}
+ $('#showStg').innerHTML='';goSlide(i,1);window.coachCheck&&coachCheck()}
+function exitShow(){if(!sh)return;const i=sh.i;sh=null;$('#show').classList.remove('on');$('#showStg').innerHTML='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}if(i>=0&&i<deck.slides.length){cur=i;selId=null}layoutStage();refresh()}
+function goSlide(i,first){if(!sh||i<0||i>=deck.slides.length)return;const stg=$('#showStg'),old=stg.lastElementChild,nv=mkView(i),tr=deck.slides[i].trans||'none',back=!first&&i<sh.i;sh.i=i;sh.v=nv;
+ if(back)nv._pend.forEach(p=>p.n.style.visibility='visible');
+ stg.appendChild(nv);$('#shNum').textContent=`${i+1}/${deck.slides.length}`;
+ if(!old||tr==='none'){old&&old.remove();return}
+ sh.busy=true;const D=600,o={duration:D,easing:'ease-in-out',fill:'both'};let a=[];
+ if(tr==='fade')a.push(nv.animate([{opacity:0},{opacity:1}],o));
+ else if(tr==='push'){a.push(nv.animate([{transform:'translateX(100%)'},{transform:'none'}],o));a.push(old.animate([{transform:'none'},{transform:'translateX(-100%)'}],o))}
+ else if(tr==='wipe')a.push(nv.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],o));
+ else if(tr==='zoom')a.push(nv.animate([{transform:'scale(.2)',opacity:0},{transform:'none',opacity:1}],o));
+ else if(tr==='split')a.push(nv.animate([{clipPath:'inset(50% 0 50% 0)'},{clipPath:'inset(0 0 0 0)'}],o));
+ Promise.all(a.map(x=>x.finished.catch(()=>{}))).then(()=>{old.remove();a.forEach(x=>{try{x.cancel()}catch(e){}});sh&&(sh.busy=false)})}
+function revealNext(v){const p=v._pend.shift();if(!p)return false;const n=p.n,r=p.e.rot?` rotate(${p.e.rot}deg)`:'',k=v._k;n.style.visibility='visible';const o={duration:500,easing:'ease-out'};
+ switch(p.e.anim){case'fade':n.animate([{opacity:0},{opacity:1}],o);break;
+  case'wipe':n.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],o);break;
+  case'fly':n.animate([{transform:`translateY(${540-p.e.y}px)${r}`},{transform:`translateY(0)${r}`}],o);break;
+  case'zoom':n.animate([{transform:`scale(0)${r}`,opacity:0},{transform:`scale(1)${r}`,opacity:1}],o);break}return true}
+function showNext(){if(!sh||sh.busy)return;if(revealNext(sh.v))return;if(sh.i<deck.slides.length-1)goSlide(sh.i+1);else exitShow()}
+function showPrev(){if(!sh||sh.busy)return;if(sh.i>0)goSlide(sh.i-1)}
+{let sx=0,sy=0,st=0;const sv=$('#show');
+ sv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st=Date.now()});
+ sv.addEventListener('pointerup',e=>{if(e.target.closest('.ctl'))return;const dx=e.clientX-sx;if(Math.abs(dx)>50&&Math.abs(e.clientY-sy)<80){dx<0?showNext():showPrev();return}if(Math.abs(dx)<12&&Date.now()-st<500){e.clientX<innerWidth*.25?showPrev():showNext()}});
+ $('#shNext').onclick=showNext;$('#shPrev').onclick=showPrev;$('#shExit').onclick=exitShow;
+ addEventListener('keydown',e=>{if(!sh)return;if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();showNext()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();showPrev()}else if(e.key==='Escape')exitShow()});
+ let hideT;sv.addEventListener('pointermove',()=>{sv.classList.add('ui');clearTimeout(hideT);hideT=setTimeout(()=>sv.classList.remove('ui'),2500)});
+ sv.addEventListener('pointerdown',()=>{sv.classList.add('ui');clearTimeout(hideT);hideT=setTimeout(()=>sv.classList.remove('ui'),2500)});
+ addEventListener('resize',()=>{if(sh&&sh.v){const k=showScale();$$('#showStg .sv > .sl').forEach(s=>s.style.transform=`scale(${k})`)}});
+ document.addEventListener('fullscreenchange',()=>{if(sh&&!document.fullscreenElement&&sh.fs)exitShow();if(sh)sh.fs=!!document.fullscreenElement})}
+/* ===== lessons ===== */
+const hasT=n=>slide().els.some(e=>e.t==='table'&&e.cells.length===n[0]&&e.cells[0].length===n[1]);
+const LES=[
+ {t:'أول شريحة — كتابة عنوان',s:'اختيار مربع النص والكتابة فيه',steps:[
+  {m:'اضغط على مربع العنوان الكبير في الشريحة عشان تختاره 👆',sel:'#cv .el.ph',ok:()=>!!sel()},
+  {m:'اضغط عليه مرة تانية عشان تبدأ تكتب. اكتب أي عنوان (مثلاً: كورس البوربوينت) وبعدين اضغط على أي مكان فاضي برا المربع.',sel:'#cv .el.ph',ok:()=>slide().els.some(e=>e.ph==='title'&&e.text.trim())&&!editing}]},
+ {t:'شريحة جديدة وتخطيطات',s:'New Slide و Layout',steps:[
+  {m:'من تبويب Home اضغط على New Slide عشان تضيف شريحة.',tab:'Home',id:'newslide',pv:'content',b:()=>deck.slides.length,ok:b=>deck.slides.length>b},
+  {m:'اختار تخطيط Title and Content (عنوان ومحتوى).',tab:'Home',id:'newslide',pv:'content',ok:()=>deck.slides.length>1},
+  {m:'اضغط على مربع النص الكبير (المحتوى) مرتين واكتب كام نقطة (كل نقطة في سطر جديد)، وبعدين اضغط برا المربع.',sel:'#cv .el.ph:nth-child(2)',ok:()=>slide().els.some(e=>e.ph==='body'&&e.text.trim())&&!editing}]},
+ {t:'تنسيق النص',s:'غامق، حجم، لون، محاذاة',steps:[
+  {m:'اختار أي مربع نص (اضغط عليه مرة واحدة).',sel:'#cv .el',ok:()=>!!sel()&&sel().t==='text'},
+  {m:'اضغط على زر B عشان الخط يبقى غامق (Bold).',tab:'Home',id:'bold',ok:()=>sel()&&sel().b},
+  {m:'اضغط على مربع حجم الخط (Font Size) واختار 60.',tab:'Home',id:'fontsize',pv:'60',ok:()=>sel()&&sel().size===60},
+  {m:'اضغط على زر Center عشان توسّط النص.',tab:'Home',id:'ac',ok:()=>sel()&&sel().align==='c'},
+  {m:'اضغط على Font Color A واختار لون أحمر.',tab:'Home',id:'fcolor',pv:'#ff0000',ok:()=>sel()&&sel().color}]},
+ {t:'الأشكال والأيقونات',s:'Shapes, Icons, Shape Fill',steps:[
+  {m:'روح تبويب Insert وبعدين اضغط Shapes واختار النجمة ⭐.',tab:'Insert',id:'shapes',pv:'star',ok:()=>slide().els.some(e=>e.shape==='star')},
+  {m:'جرّب تحرك النجمة: اسحبها بصباعك لمكان تاني.',sel:'#cv .el.sel',b:()=>sel()&&sel().x,ok:b=>sel()&&sel().x!==b&&!drag},
+  {m:'لاحظ ظهر تبويب جديد برتقالي Shape Format. اضغط Shape Fill واختار لون أصفر.',tab:'Format',id:'fill',pv:'#ffc000',ok:()=>sel()&&sel().fill==='#ffc000'},
+  {m:'اسحب أي مقبض دايرة على حرف النجمة عشان تكبّرها أو تصغّرها (أو المقبض اللي فوق عشان تدوّرها).',sel:'#frame .h[data-h=se]',b:()=>sel()&&sel().w+','+sel().rot,ok:b=>sel()&&(sel().w+','+sel().rot)!==b&&!drag}]},
+ {t:'الجداول',s:'Insert Table وتعديل الصفوف',steps:[
+  {m:'من Insert اضغط Table واختار 3 × 3 (اضغط على المربع التالت في الصف التالت).',tab:'Insert',id:'table',pv:'3x3',ok:()=>hasT([3,3])},
+  {m:'اضغط على أي خانة في الجدول مرتين واكتب فيها كلمة، وبعدين اضغط برا الجدول.',sel:'#cv .el.sel td',ok:()=>slide().els.some(e=>e.t==='table'&&e.cells.flat().some(c=>c.trim()))&&!editing},
+  {m:'اختار الجدول (اضغط عليه) وبعدين من تبويب Table Design اضغط Insert Row عشان تضيف صف.',tab:'Table',id:'addrow',b:()=>{const t=slide().els.find(e=>e.t==='table');return t?t.cells.length:0},ok:b=>{const t=slide().els.find(e=>e.t==='table');return t&&t.cells.length>b}}]},
+ {t:'التصميم والخلفية',s:'Themes و Background',steps:[
+  {m:'روح تبويب Design واختار Theme اسمه Ion (التالت).',tab:'Design',id:'th_2',ok:()=>deck.th===2},
+  {m:'اضغط Format Background واختار لون للخلفية.',tab:'Design',id:'bgcolor',pv:'#ffc000',ok:()=>!!slide().bg}]},
+ {t:'الانتقالات والحركات',s:'Transitions و Animations',steps:[
+  {m:'روح تبويب Transitions واختار Fade.',tab:'Transitions',id:'tr_fade',ok:()=>slide().trans==='fade'},
+  {m:'اختار أي عنصر في الشريحة (اضغط عليه).',sel:'#cv .el',ok:()=>!!sel()},
+  {m:'روح تبويب Animations واختار Fly In.',tab:'Animations',id:'an_fly',ok:()=>sel()&&sel().anim==='fly'}]},
+ {t:'العرض والحفظ',s:'Slide Show و Save',steps:[
+  {m:'روح تبويب Slide Show واضغط From Beginning عشان تشغّل العرض.',tab:'SlideShow',id:'showstart',ok:()=>$('#show').classList.contains('on')},
+  {m:'اضغط على الشاشة أو اسحب للتنقل بين الشرايح، وبعدين اضغط ✕ للخروج.',sel:'#shExit',ok:()=>!$('#show').classList.contains('on')},
+  {m:'اضغط تبويب File واختار Save عشان تحفظ الملف على موبايلك.',sel:'#tabs [data-tab=File]',ok:()=>savedOnce&&!$('#modal').classList.contains('show')}]}];
+let L=null;
+function renderLessons(){const done=JSON.parse(store.get('pptsim.done')||'[]');$('#lessonList').innerHTML=LES.map((l,i)=>`<button class="les${done.includes(i)?' done':''}" data-i="${i}"><span class="n">${i+1}</span><span class="tt">${l.t}<small>${l.s}</small></span>${done.includes(i)?'<span class="ck">✓</span>':''}</button>`).join('')}
+function openSheet(){renderLessons();$('#shade').classList.add('show');$('#sheet').classList.add('show')}
+function closeSheet(){$('#shade').classList.remove('show');$('#sheet').classList.remove('show')}
+$('#lesBtn').onclick=openSheet;$('#sheetX').onclick=closeSheet;$('#shade').onclick=closeSheet;
+$('#lessonList').addEventListener('click',e=>{const b=e.target.closest('.les');if(!b)return;closeSheet();const i=+b.dataset.i;
+ if(dirty){modal(`<h3>درس ${i+1}</h3><p>الدرس هيبدأ على عرض جديد فاضي. لو شغلك الحالي مش محفوظ هيتقفل. نكمل؟</p><div class="bt"><button class="pr" id="lgo">كمّل</button><button onclick="closeModal()">إلغاء</button></div>`);$('#lgo').onclick=()=>{closeModal();startLesson(i)}}else startLesson(i)});
+function startLesson(i){if(editing)commitEdit();if($('#show').classList.contains('on'))exitShow();newDeck('16:9');layoutStage();refresh();showTab('Home');L={i,s:0,adv:false,base:null};beginStep()}
+function beginStep(){const st=LES[L.i].steps[L.s];L.adv=false;L.base=st.b?st.b():null;drawCoach()}
+function drawCoach(){const c=$('#coach'),l=LES[L.i],st=l.steps[L.s];c.className='show';c.innerHTML=`<div class="ct"><div class="cm">درس ${L.i+1}: ${l.t} — خطوة ${L.s+1}/${l.steps.length}</div>${st.m}</div><div class="cb"><button id="cSkip">تخطي ⏭</button><button id="cEnd">إنهاء ✕</button></div>`;
+ $('#cSkip').onclick=()=>nextStep();$('#cEnd').onclick=endLesson;layoutStage();hintNow()}
+function endLesson(){L=null;$('#coach').className='';$('#coach').innerHTML='';$$('.hint').forEach(n=>n.classList.remove('hint'));layoutStage()}
+function nextStep(){if(!L)return;const l=LES[L.i];if(L.s<l.steps.length-1){L.s++;beginStep()}else{const d=JSON.parse(store.get('pptsim.done')||'[]');if(!d.includes(L.i)){d.push(L.i);store.set('pptsim.done',JSON.stringify(d))}
+  const c=$('#coach');c.className='show ok';c.innerHTML=`<div class="ct"><div class="cm">🎉 مبروك!</div>خلصت درس "${l.t}" بنجاح.</div><div class="cb"><button id="cNext">الدرس اللي بعده ▶</button><button id="cEnd">إغلاق</button></div>`;$$('.hint').forEach(n=>n.classList.remove('hint'));
+  $('#cEnd').onclick=endLesson;$('#cNext').onclick=()=>{const n=L.i+1;if(n<LES.length)startLesson(n);else endLesson()};L.fin=1}}
+function hintNow(){$$('.hint').forEach(n=>n.classList.remove('hint'));if(!L||L.fin||L.adv)return;const st=LES[L.i].steps[L.s];let t=null;
+ if(st.pv&&popDef)t=$(`#pop [data-v="${st.pv}"]`);
+ else if(st.tab&&curTab!==st.tab&&!(st.tab==='Format'&&$('.tab[data-tab=Format]').hidden)&&!(st.tab==='Table'&&$('.tab[data-tab=Table]').hidden))t=$(`#tabs [data-tab="${st.tab}"]`);
+ else if(st.id&&!(popDef&&st.pv))t=$(`#ribbon .rp.on [data-id="${st.id}"]`)||$(`.qa[data-id="${st.id}"]`);
+ else if(st.sel)t=$(st.sel);
+ if(!t&&st.tab==='Format')t=$('#cv .el.sel');
+ if(t){if(st.id&&t.id==='fontsize'){t.classList.add('hint')}else t.classList.add('hint');const r=t.closest('#ribbon');if(r&&t.getBoundingClientRect){const b=t.getBoundingClientRect(),rr=r.getBoundingClientRect();if(b.left<rr.left||b.right>rr.right)r.scrollLeft+=b.left-rr.left-20}}}
+window.coachCheck=function(){if(!L||L.fin)return;const st=LES[L.i].steps[L.s];let ok=false;try{ok=!!st.ok(L.base)}catch(e){}
+ if(ok&&!L.adv){L.adv=true;$$('.hint').forEach(n=>n.classList.remove('hint'));const c=$('#coach');c.classList.add('ok');setTimeout(()=>{if(L&&!L.fin)nextStep()},850);return}
+ if(!L.adv)hintNow()};
+/* ===== boot ===== */
+newDeck('16:9');showTab('Home');layoutStage();refresh();
+setTimeout(()=>{layoutStage();renderThumbs()},60);
+})();
+</script>
+</body></html>
